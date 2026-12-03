@@ -270,7 +270,7 @@
 <div class="modal" id="declineModal">
   <div class="modal-card">
     <h3>Not interested?</h3>
-    <p>Optional — telling us why helps us match better. This ends the chat for both of you.</p>
+    <p>Pick a reason — it helps us match better. This ends the chat for both of you.</p>
     <button class="outcome-btn bad" data-reason="Date too far away">📅 Date too far away</button>
     <button class="outcome-btn bad" data-reason="Wrong test centre">📍 Wrong test centre</button>
     <button class="outcome-btn bad" data-reason="Already sorted it">✅ Already sorted it</button>
@@ -282,7 +282,8 @@
       <textarea id="declineOtherText" maxlength="100" placeholder="Say a bit more… (max 100 characters)" style="width:100%;min-height:44px;border:1.5px solid rgba(10,107,54,.3);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;background:var(--paper);color:var(--ink);resize:vertical;"></textarea>
       <button class="ab-btn small" id="declineOtherSubmit" style="margin-top:8px;">Confirm decline</button>
     </div>
-    <button class="outcome-btn" id="declineNoReasonBtn" style="border-left:4px solid var(--muted);">Skip — just end the chat</button>
+    <!-- v177 (2026-12-03): "Skip" removed; every decline now carries a reason. -->
+    <button class="outcome-btn bad" data-reason="Something else">💬 Something else</button>
     <button class="modal-cancel" id="declineCancel">← Keep chatting</button>
   </div>
 </div>
