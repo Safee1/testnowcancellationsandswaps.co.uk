@@ -431,10 +431,9 @@ document.getElementById('isubmit').addEventListener('click', function(){
   .then(function(d){
     if (d.result === 'success') {
       msg.className = 'imsg ok';
-      var link = 'instructor.html?tk=' + encodeURIComponent(d.token || '');
-      var html = "You're registered! Your personal dashboard: <a href=\"" + link + "\">open dashboard</a>.<br><strong>Save this link</strong> — it’s your key to viewing and responding to enquiries.";
+      var html = "Thanks, you're registered. We check every new instructor first. We've emailed your dashboard link: it starts working once you're approved.";
       html += "<br><br><strong>Save 07462 169428</strong> in your phone as <strong>TestNow</strong> — that’s the number your enquiry alerts are texted from.";
-      if (d.community && d.community.length) {
+      if (false && d.community && d.community.length) {
         // Same attribute-safe escaper as instructor.html / enquiry-respond.html —
         // the group url/region come from the backend's config sheet, but they
         // still land inside an href="" and visible text, so escape on output.
