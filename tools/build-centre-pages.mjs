@@ -300,6 +300,7 @@ ${cityName ? `<p class="note">${esc(c.centre)} is one of the ${esc(cityName)} ce
   <li>You both get a private chat link. Nobody sees your name or number.</li>
   <li>Both of you phone DVSA on 0300 200 1122, separately, on the same day. DVSA then completes the swap.</li>
 </ol>
+<p class="note">More detail: <a href="/guides/swap-driving-test-date.html">how to swap your driving test date</a> · <a href="/guides/how-to-get-an-earlier-driving-test.html">how to get an earlier driving test</a> · <a href="/guides/change-driving-test-centre.html">how to change your test centre</a>.</p>
 
 ${near.length ? `<h2>Centres near ${esc(c.centre)}</h2>
 <ul class="near">${near.map((n) => `<li>${n.href ? `<a href="${n.href}">${esc(n.name)}</a>` : esc(n.name)}${n.dist ? ` <span class="pill">${esc(n.dist)}</span>` : ""}</li>`).join("")}</ul>

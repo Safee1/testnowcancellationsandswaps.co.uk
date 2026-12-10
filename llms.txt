@@ -1,6 +1,6 @@
 # TestNow Cancellations & Swaps
 
-> A free UK service that matches learner drivers who want to swap their DVSA practical driving test dates with each other. Learners list their current test (centre, date, time) and the dates or centres they would accept instead; when two listings fit, both get an anonymous chat link and one of them phones DVSA on 0300 200 1122 to make the swap. No test date is ever bought or sold.
+> A free UK service that matches learner drivers who want to swap their DVSA practical driving test dates with each other. Learners list their current test (centre, date, time) and the dates or centres they would accept instead; when two listings fit, both get an anonymous chat link, and each of them phones DVSA on 0300 200 1122, separately, on the same day; DVSA then completes the swap. No test date is ever bought or sold.
 
 Operated by RDS HUB LTD (company number 16285288), trading as TestNow. Registered UK trade mark TEST NOW UK (UK00004311901). TestNow is independent and is not DVSA or any part of government.
 
