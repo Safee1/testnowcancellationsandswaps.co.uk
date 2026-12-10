@@ -367,6 +367,7 @@
   // uses for HAS_EMAIL.
   let YOU_ARE = '', OTHER_HANDLE = '', YOUR_HANDLE = '', HANDLE_A_ = '', HANDLE_B_ = '', LAST_INDEX = 0, SESSION_STATUS = 'open', POLLING = true;
   let firstPollDone = false, flowStarted = false, awaiting = false;
+  let DOOR_PASSED = false; // v189: true only once afterSession has run; no poll, ping or timer starts before that
   // Defaults to true (don't nag) until the backend confirms otherwise — an
   // older cached deploy won't send hasEmail at all, and treating "missing"
   // as "needs asking" would prompt everyone instead of just the learners
@@ -429,6 +430,7 @@
         // v80 PATCH (Feature 1): capture yourHandle/handleA/handleB — see
         // var declaration above for why these have safe empty-string
         // defaults.
+        DOOR_PASSED = true; // v189: the door is behind us, polling and pinging may start
         YOU_ARE = d.youAre; OTHER_HANDLE = d.otherHandle; YOUR_HANDLE = d.yourHandle || '';
         // v95 (2026-09-10): learners are buttons-only. The typing box is only
         // shown to a moderator; everyone else talks through the guided steps
@@ -471,7 +473,19 @@
   function showGate(mode, d) {
     metaText.textContent = mode === 'set' ? 'One quick check' : 'Your booking reference';
     composer.style.display = 'none'; completeBtn.style.display = 'none'; abInner.innerHTML = '';
-    const c = gcard('<div class="g-text">🔐 <b>' + (mode === 'set' ? 'First, your booking reference.' : 'Welcome back — your booking reference?') + '</b> Enter the <b>8-digit DVSA booking reference</b> for the test you listed. You\'ll find it in your DVSA booking confirmation email or text, labelled "Booking reference" (8 digits, not the 16-character licence number). Only you know it, so a shared or screenshotted link can\'t open your chat as you.' + (mode === 'set' ? ' DVSA needs this reference to move any booking, so you\'ll need it for the swap anyway. It is free to use.' : '') + '<span class="g-warn">Share ONLY this. Never your licence number, payment card, address, phone or email.</span></div>');
+    // v189: the 'set' card says why, where to find it, who sees it and that the link can be reused.
+    // "Your match" comes from the chatSession reply the page already holds (d.context); no extra call.
+    const ctx189 = (mode === 'set' && d && d.context) ? String(d.context).slice(0, 120) : '';
+    const oth189 = escapeHtml((mode === 'set' && d && d.otherHandle) || 'the other learner');
+    const setHtml189 = '<div class="g-text">🔐 <b>First, your booking reference.</b>'
+      + (ctx189 ? ' Your match: <b>' + escapeHtml(ctx189) + '</b>.' : '')
+      + ' Enter the <b>8-digit DVSA booking reference</b> for the test you listed.'
+      + '<br><br><b>Where to find it:</b> It is the 8-digit number in your DVSA booking confirmation email. Search your inbox for \'DVSA\' or \'driving test booking\'. It is not your 16-character driving licence number.'
+      + '<br><br><b>Why we ask:</b> DVSA needs both booking references to swap tests, and it stops anyone else opening your chat with a copied link. It is free to use.'
+      + '<br><br><b>Who sees it:</b> Entering it here does not show it to anyone. ' + oth189.charAt(0).toUpperCase() + oth189.slice(1) + ' sees it only when you share it in the chat for the swap.'
+      + '<br><br><b>Not got it to hand?</b> Come back to this same link later. It works while this match is open. If ' + oth189 + ' is already waiting in the chat, we email them when you join.'
+      + '<span class="g-warn">Share ONLY this. Never your licence number, payment card, address, phone or email.</span></div>';
+    const c = gcard(mode === 'set' ? setHtml189 : '<div class="g-text">🔐 <b>Welcome back — your booking reference?</b> Enter the <b>8-digit DVSA booking reference</b> for the test you listed. You\'ll find it in your DVSA booking confirmation email or text, labelled "Booking reference" (8 digits, not the 16-character licence number). Only you know it, so a shared or screenshotted link can\'t open your chat as you.<span class="g-warn">Share ONLY this. Never your licence number, payment card, address, phone or email.</span></div>');
     const wrap = document.createElement('div'); wrap.className = 'g-controls';
     const inp = document.createElement('input'); inp.type = 'text'; inp.setAttribute('inputmode', 'numeric'); inp.maxLength = 8; inp.placeholder = 'e.g. 68194673'; inp.setAttribute('autocomplete', 'off');
     const btn = document.createElement('button'); btn.className = 'g-btn'; btn.textContent = 'Open my chat';
@@ -488,7 +502,12 @@
       if (mode === 'verify') { gateTries++; saveGate(v); c.remove(); metaText.textContent = 'Connecting…'; initSession(); return; }
       tfetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'chatGateSet', sid: SID, tk: TK, ref: v, cid: CID, ua: String(navigator.userAgent || '').slice(0, 80) }) })
         .then(r => r.json()).then(j => {
-          if (j.result === 'success') { if (j.gate !== 'off') saveGate(v); c.remove(); afterSession(d); return; }
+          if (j.result === 'success') {
+            if (j.gate !== 'off') saveGate(v);
+            // v189: no session data means the door came back mid-chat (doorRequired189_), so start the page afresh
+            if (!d) { try { window.location.reload(); } catch (eRl189) {} return; }
+            c.remove(); afterSession(d); return;
+          }
           btn.disabled = false; inp.disabled = false;
           err.textContent = j.message === 'gate' ? mismatch : (j.message || 'Something went wrong — please try again.');
         })
@@ -521,6 +540,7 @@
   function pingDelay() { return idleStreak >= IDLE_POLLS_BEFORE_BACKOFF ? PING_SLOW : PING_EVERY; }
 
   function schedule(which) {
+    if (!DOOR_PASSED) return;                  // v189: nothing is scheduled while the door card is showing
     if (!POLLING || document.hidden) return;   // hidden tab: schedule nothing
     if (which === 'poll') { clearTimeout(pollTimer); pollTimer = setTimeout(pollMessages, pollDelay()); }
     else { clearTimeout(pingTimer); pingTimer = setTimeout(pingLoop, pingDelay()); }
@@ -528,6 +548,7 @@
 
   // Anything that means "this conversation is live again"
   function wakePolling() {
+    if (!DOOR_PASSED) return; // v189: tab return / bfcache restore behind the door card starts nothing
     idleStreak = 0;
     if (!POLLING || document.hidden) return;
     clearTimeout(pollTimer); clearTimeout(pingTimer);
@@ -538,6 +559,20 @@
     if (document.hidden) { clearTimeout(pollTimer); clearTimeout(pingTimer); }
     else wakePolling();   // catch up immediately on return, then resume fast
   });
+
+  // v189: the backend refuses ping, poll and send with gate 'required' when this side has no
+  // booking reference set (for example after an admin reset mid-chat). Stop the timers and show
+  // the 'set' door again; once the reference is set the page reloads.
+  function doorRequired189_(r) {
+    if (!r || r.message !== 'gate' || r.gate !== 'required') return false;
+    if (YOU_ARE === 'MOD') return false;
+    if (DOOR_PASSED) {
+      DOOR_PASSED = false;
+      clearTimeout(pollTimer); clearTimeout(pingTimer);
+      try { showGate('set', null); } catch (eDoor189) {}
+    }
+    return true;
+  }
 
   // ---------- presence ----------
   // `force` bypasses the hidden-tab gate below — used ONLY for the very first
@@ -555,16 +590,19 @@
   // calls this at all. So the closed-session no-op here is correct
   // behaviour, not the same bug.
   function pingLoop(force) {
+    if (!DOOR_PASSED) return; // v189: no ping before the door is passed, on any path
     if (!POLLING || (document.hidden && !force)) return;
     tfetch(SHEET_ENDPOINT + '?action=chatPing&cs=' + encodeURIComponent(SID) + '&tk=' + encodeURIComponent(TK) + gateQs())
       .then(r => r.json())
       .then(d => {
+        if (doorRequired189_(d)) return; // v189
+        if (!DOOR_PASSED) return;        // v189: the door came back while this ping was in flight
         if (d.result === 'success') {
           const seen = (YOU_ARE === 'A') ? d.bSeen : d.aSeen;
           otherOnline = !!(seen && d.now && (d.now - seen < ONLINE_WINDOW));
           // v157: say so while the other person has never opened the chat
           if (YOU_ARE !== 'MOD' && SESSION_STATUS === 'open') {
-            metaText.textContent = 'You are ' + (YOUR_HANDLE || (YOU_ARE === 'A' ? 'Learner A' : 'Learner B')) + ' · ' + OTHER_HANDLE + (seen ? '' : ' · waiting for them to open the chat (we have already notified them; your link stays valid)');
+            metaText.textContent = 'You are ' + (YOUR_HANDLE || (YOU_ARE === 'A' ? 'Learner A' : 'Learner B')) + ' · ' + OTHER_HANDLE + (seen ? '' : ' · waiting for them to open the chat. We have told them. If they join after you leave this page, we email you. If they do not open their link at all, we close this chat, usually within a day or two, and your test can be matched again.'); // v189: true of the backend (v157 join email; v175 close needs 24h, daytime, and no link tap at all from them)
           }
           otherDot.className = 'dot' + (otherOnline ? ' on' : '');
           renderActionBar();
@@ -586,16 +624,20 @@
   // recurring call via schedule('poll') still calls pollMessages() with
   // no argument and stays correctly gated by POLLING.
   function pollMessages(force) {
+    if (!DOOR_PASSED) return; // v189: no poll before the door is passed, on any path
     if ((!POLLING && !force) || (document.hidden && !force)) return;
     tfetch(SHEET_ENDPOINT + '?action=chatMessages&cs=' + encodeURIComponent(SID) + '&tk=' + encodeURIComponent(TK) + gateQs() + '&since=' + LAST_INDEX)
       .then(r => r.json())
       .then(d => {
+        if (doorRequired189_(d)) return; // v189
+        if (!DOOR_PASSED) return;        // v189: the door came back while this poll was in flight
         if (d.result === 'success' && Array.isArray(d.messages)) {
           if (d.messages.length) idleStreak = 0; else idleStreak++;
           d.messages.forEach(m => { if (typeof m.idx === 'number' && m.idx < LAST_INDEX) return; handleIncoming(m); LAST_INDEX = Math.max(LAST_INDEX, m.idx + 1); });
           if (d.status && d.status !== 'open' && SESSION_STATUS === 'open') { SESSION_STATUS = d.status; setClosedUI(); }
+          // v189: the guided flow starts only after a poll that worked, never on an error reply
+          if (!firstPollDone) { firstPollDone = true; if (!flowStarted) { flowStarted = true; flowKickoff(); } }
         } else { idleStreak++; }
-        if (!firstPollDone) { firstPollDone = true; if (!flowStarted) { flowStarted = true; flowKickoff(); } }
       }).catch(() => { idleStreak++; }).finally(() => { schedule('poll'); });
   }
 
@@ -715,6 +757,7 @@
   function postRaw(text) {
     return tfetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'chatSend', sid: SID, tk: TK, g: GATE, text: text }) })
       .then(r => r.json()).then(j => {
+        if (doorRequired189_(j)) return false; // v189: reference no longer set, the door card is showing again
         // Sending means the conversation is active — drop any idle backoff so
         // the other learner's reply still lands within the fast interval.
         if (j.result === 'success') wakePolling();
@@ -1381,7 +1424,7 @@
     POLLING = false; clearTimeout(pollTimer); clearTimeout(pingTimer);
   }
 
-  setInterval(() => { if (SESSION_STATUS === 'open') renderActionBar(); }, 5000);
+  setInterval(() => { if (SESSION_STATUS === 'open' && DOOR_PASSED) renderActionBar(); }, 5000); // v189: not while the door card is showing
   function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 </script>
 </body>
