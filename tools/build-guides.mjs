@@ -64,7 +64,7 @@ const STYLE = `<style>
   footer a { color:var(--muted); margin-right:12px; }
 </style>`;
 
-function shell({ title, desc, slug, body, jsonld, ogTitle, ogDesc }) {
+function shell({ title, desc, slug, body, jsonld, ogTitle, ogDesc, modified = DATE }) {
   const url = slug ? `${SITE}/guides/${slug}.html` : `${SITE}/guides/`;
   return `<!DOCTYPE html>
 <html lang="en-GB">
@@ -77,7 +77,7 @@ ${HEAD_TRACKING}
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="${DATE}T09:00:00+01:00">
-<meta property="article:modified_time" content="${DATE}T09:00:00+01:00">
+<meta property="article:modified_time" content="${modified}T09:00:00+01:00">
 <meta property="article:author" content="TestNow">
 <meta property="og:site_name" content="TestNow Cancellations &amp; Swaps">
 <meta property="og:title" content="${esc(ogTitle || title)}">
@@ -113,10 +113,10 @@ function breadcrumb(name, url) {
   ] };
 }
 
-function article(title, desc, url, datePublished) {
+function article(title, desc, url, datePublished, dateModified = datePublished) {
   return { "@context": "https://schema.org", "@type": "Article", headline: title, description: desc,
     author: { "@type": "Organization", name: "TestNow" }, publisher: { "@type": "Organization", name: "TestNow" },
-    datePublished, dateModified: datePublished, mainEntityOfPage: url };
+    datePublished, dateModified, mainEntityOfPage: url };
 }
 
 function faqLd(faq) {
@@ -134,48 +134,110 @@ function fmtUK(iso) {
 const GUIDES = [
   {
     slug: "how-to-get-an-earlier-driving-test",
+    updated: "2026-12-11",
     nav: "Get an earlier test",
-    title: "How to get an earlier driving test in the UK (legit methods) | TestNow",
-    desc: "Every legal way to bring your DVSA practical test date forward: DVSA's own cancellation checker, changing test centre, phoning DVSA, and swapping with another learner. Plus how to spot the paid bots and resellers to avoid.",
-    h1: "How to get an earlier driving test",
-    lede: "Six-month waits are common at busy centres. Here's every legitimate way to move your test forward — and which shortcuts are actually a DVSA rule-break or a scam.",
+    title: "Earlier driving test: how to get one legally (UK) | TestNow",
+    desc: "How to get an earlier driving test in the UK. When earlier slots appear, why most centres have no waiting list, the 3 nearest centres rule, and swapping.",
+    h1: "Earlier driving test: how to get one in the UK",
+    lede: "To get an earlier driving test, check the official booking service for slots other learners give up, look at your 3 nearest test centres, or swap with a learner who has an earlier date. DVSA has no waiting list at most centres and there is no paid shortcut. Here is what works, the rules that apply, and what to avoid.",
     body: `
-<h2>1. Check DVSA's own cancellation list first</h2>
-<p>When you book or manage your test on <a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">gov.uk</a>, the booking service shows any earlier slots that have opened up as other learners cancel or move theirs. This is DVSA's own tool, it's free, and it's the first thing to check — often several times a week, since cancellations appear at random.</p>
-<div class="card warm"><b>Log in with:</b> your driving licence number and theory test pass certificate number (or your existing test booking reference if you already have a test booked).</div>
+<p class="note">Rules checked against GOV.UK in December 2026. TestNow is independent and is not DVSA.</p>
 
-<h2>2. Widen the test centres you'll accept</h2>
-<p>Since 9 June 2026, DVSA only lets you move a booked test to one of the <b>three nearest test centres</b> to your original one — so check what your three nearest actually are, and whether any of them tend to run shorter. Our <a href="/test-centres/">test centre pages</a> list neighbouring centres and typical wait signals for each. See our guide on <a href="/guides/change-driving-test-centre.html">changing your test centre</a> for the trade-offs.</p>
+<h2>When earlier driving tests appear</h2>
+<p>Earlier appointments come up when another learner changes or cancels their test. That can happen at any time of the day, on any day of the week. They are not saved up for one release time (<a href="https://www.gov.uk/guidance/driving-test-appointments-release-dates-and-finding-earlier-tests" target="_blank" rel="noopener">GOV.UK: release dates and finding earlier tests</a>).</p>
+<p>New appointments are different. DVSA releases them at 6am every Monday, 24 weeks ahead. Those are far in the future, so Monday at 6am is not a special time to look for an <em>earlier</em> slot. GOV.UK says it plainly: "Earlier driving test appointments are not released at 6am on Mondays."</p>
 
-<h2>3. Change your date through gov.uk, not a middleman</h2>
-<p>You can change your own test date directly on gov.uk, free, as long as you give DVSA at least <b>10 full working days'</b> notice (Monday to Saturday count as working days) and you're within your remaining change limit (two changes are currently allowed on a booking before you have to cancel and rebook from scratch). Do this yourself — never hand your licence number and payment details to a paid "test finder" site to do it for you.</p>
+<h2>No waiting list at most centres, no alerts, no help by phone</h2>
+<ul>
+  <li>There is no waiting list or cancellation list at most test centres.</li>
+  <li>Some centres that do not open every day may offer to put your test "on hold". DVSA then looks for a date and emails you if it finds one.</li>
+  <li>DVSA cannot notify you when an earlier appointment comes up.</li>
+  <li>DVSA's phone agents cannot create new appointments, so calling does not get you an earlier test.</li>
+</ul>
+<p class="note">Source: <a href="https://www.gov.uk/guidance/driving-test-appointments-release-dates-and-finding-earlier-tests" target="_blank" rel="noopener">GOV.UK: release dates and finding earlier tests</a>.</p>
 
-<h2>4. Swap with another learner going the other way</h2>
-<p>If someone else has an earlier test they don't want and would happily take your later date, DVSA can swap you over the phone on <b>0300 200 1122</b> (option 2, Mon–Fri, 8am–5pm) — as long as you're both booked for exactly the same type of test and your centres meet DVSA's location rule. The hard part is finding that other learner. That's what TestNow is for: it's a free board where learners post the test they have and what they'd swap it for, and matches you automatically.</p>
-<a class="cta" href="/#swap-form">List your test — free</a>
-<p class="note">Full step-by-step: <a href="/guides/swap-driving-test-date.html">how a learner-to-learner swap works</a>.</p>
+<h2>How to get an earlier test, step by step</h2>
+<ol class="steps">
+  <li><b>Check the official service yourself.</b> Sign in at <a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">gov.uk/change-driving-test</a> and look at the dates shown. Check at different times of day, because slots appear whenever someone else moves. GOV.UK asks you not to search over and over in a short time, and not to use more than one device at once (<a href="https://www.gov.uk/guidance/driving-test-appointments-release-dates-and-finding-earlier-tests" target="_blank" rel="noopener">source</a>).</li>
+  <li><b>Look at your 3 nearest centres.</b> Since 9 June 2026 you can only move a booked test to one of the 3 centres nearest to where it is booked, or back to the centre you first booked (<a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK: 2026 booking rules</a>). A nearby centre may have different dates open. See our guide to <a href="/guides/change-driving-test-centre.html">changing your test centre</a>.</li>
+  <li><b>Count your changes.</b> Since 31 March 2026 a car test booking can be changed 2 times. Changing the date and centre together counts as one change. After that, you must cancel and rebook (<a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a>). So do not spend a change on a small gain. See <a href="/guides/change-driving-test-date.html">how to change your driving test date</a>.</li>
+  <li><b>Mind the notice period.</b> A change is free if you give at least 10 full working days' notice for a car test. Monday to Saturday count as working days. Sundays and public holidays do not (<a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">GOV.UK: change your driving test</a>).</li>
+  <li><b>Swap with another learner.</b> If a learner has an earlier test and would take your date, DVSA can swap the two bookings by phone. You need to find that learner first. That is the part TestNow helps with.</li>
+</ol>
 
-<h2>5. Ask your instructor</h2>
-<p>Instructors can't request or complete a swap or change on your behalf — only you can, by phone or on gov.uk — but a good instructor often knows which local centres tend to have shorter waits, and can help you decide whether it's worth moving.</p>
+<h2>The rules in one table</h2>
+<table>
+  <tr><th>Rule</th><th>What it says</th><th>Source</th></tr>
+  <tr><td>Changes allowed (car)</td><td>2 per booking, since 31 March 2026</td><td><a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>Free change notice (car)</td><td>10 full working days. Monday to Saturday count</td><td><a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>Centres you can move to</td><td>The 3 nearest to where your test is booked, or the centre you first booked</td><td><a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>Who can change it</td><td>Only the learner, since 12 May 2026</td><td><a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>Waiting list or alerts</td><td>No waiting list at most centres. No alerts.</td><td><a href="https://www.gov.uk/guidance/driving-test-appointments-release-dates-and-finding-earlier-tests" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>Slot-scanning bots and apps</td><td>Not allowed, since 12 May 2026</td><td><a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>Car test fee</td><td>£62 weekday. £75 evenings, weekends and bank holidays</td><td><a href="https://www.gov.uk/driving-test-cost" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+</table>
 
-<h2>Avoid: paid "book me an earlier test" bots and resellers</h2>
-<p>Since 12 May 2026, DVSA has cracked down on unofficial third-party booking services — only the learner can book and manage their own test. Sites and bots that promise to grab you an earlier slot for a fee are, at best, running automated refreshes against the same free tool you can use yourself, and at worst are collecting your licence details for fraud. Nobody can sell you a DVSA test date; if a "date" changes hands for money, it isn't a genuine DVSA booking.</p>
-<div class="card"><b>Rule of thumb:</b> anything that asks you to pay a stranger, or hand over your driving licence number and card details to a site that isn't gov.uk, to get an earlier test — don't. Read <a href="/guides/driving-test-cancellation-scams.html">how these scams work</a> and how to report one.</p></div>
+<h2>Should you cancel and rebook instead?</h2>
+<p>Think hard first. If you cancel a car test with at least 10 full working days' notice, you get your fee back automatically (<a href="https://www.gov.uk/cancel-driving-test" target="_blank" rel="noopener">GOV.UK: cancel your driving test</a>). But you lose your date, and nothing promises an earlier one when you rebook. Before you cancel:</p>
+<ul>
+  <li>Check the dates at your 3 nearest centres.</li>
+  <li>Check whether you still have a change left. If you do, changing keeps your booking while you look.</li>
+  <li>Think about listing your test for a swap, so you keep a date while you wait for a match.</li>
+</ul>
+<p>Cancelling and rebooking is the route GOV.UK gives once you have used both changes.</p>
+
+<h2>Swapping for an earlier date</h2>
+<p>A swap exchanges your booking with another learner's. The GOV.UK rules (<a href="https://www.gov.uk/guidance/swapping-your-driving-test-with-another-learner-driver" target="_blank" rel="noopener">GOV.UK: swapping your driving test</a>):</p>
+<ul>
+  <li>You must both have the same type of test booking.</li>
+  <li>The other test must be at your centre, one of the 3 nearest to it, or the centre you first booked. This must work for both of you.</li>
+  <li>The swap must be requested at least 10 full working days before the earlier test.</li>
+  <li>You both need at least one change left. The swap uses one change each.</li>
+  <li>You both phone DVSA on <b>0300 200 1122</b>, option 2, on the same day. The line is open Monday to Friday, 8am to 5pm.</li>
+</ul>
+<p>Someone has to want your later date. Some learners might, for example if they need more lessons or a date that fits work. Full steps: <a href="/guides/swap-driving-test-date.html">how to swap your driving test date</a>.</p>
+
+<h2>How TestNow helps (and what it can't do)</h2>
+<div class="card warm">
+  <ul>
+    <li><b>Free.</b> Listing, matching and chat are free for learners. We never ask for money.</li>
+    <li><b>Automatic matching.</b> You list the test you have and what you want. We pair you with a learner whose test fits what you want, and who wants what you have. Same test type only. The centre can be the one you want or one of its 3 nearest.</li>
+    <li><b>Earlier means earlier.</b> If you ask for a test ASAP, within 2 weeks or within a month, by default we only pair you with a test on the same day as yours or earlier.</li>
+    <li><b>Only tests that can still be swapped.</b> We do not list or match tests less than 13 working days away. That is DVSA's 10 days plus 3 spare.</li>
+    <li><b>Anonymous chat.</b> The board shows only region, centre, test type, date and time. Chat uses set questions. Phone numbers and links can't be shared, and there is a Report button.</li>
+    <li><b>A call plan.</b> Once you both agree, the chat gives you a plan for the DVSA calls and shows the other learner's booking reference to read out.</li>
+  </ul>
+  <p>We can't promise a match or an earlier test. It depends on other learners near you wanting to swap. We are not DVSA and we never touch your DVSA booking.</p>
+</div>
+<a class="cta" href="/#swap-form">List my test, free</a>
+<a class="cta ghost" href="/test-availability.html">See tests learners have listed</a>
+
+<h2>Avoid paid bots and "test finders"</h2>
+<p>Since 12 May 2026, you are not allowed to use unofficial services that scan the booking service for appointments. That includes cancellation-finder sites and apps. DVSA can suspend your online access or cancel your booking (<a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK: 2026 booking rules</a>).</p>
+<p>Only you are allowed to book, change, cancel or swap your own test. It is against the law for anyone else, including your instructor, to book a test for you (<a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK: 2026 booking rules</a>). Someone can still help you, as long as you are with them. Never give your licence number or card details to a site that is not GOV.UK.</p>
+<div class="card"><b>Rule of thumb:</b> if someone wants money for a test date, walk away. Read <a href="/guides/driving-test-cancellation-scams.html">how these scams work</a> and how to report one.</div>
+
+<h2>How long is the wait at my centre?</h2>
+<p>DVSA publishes official waiting-time statistics on GOV.UK. Our guide to <a href="/guides/driving-test-waiting-times.html">driving test waiting times</a> explains where to find them. Our <a href="/test-centres/">test centre pages</a> and <a href="/test-availability.html">test availability page</a> show tests that learners have listed on TestNow. They are not DVSA's figures and not a measure of waits.</p>
 
 <h2>Quick checklist</h2>
 <ol class="steps">
-  <li>Check gov.uk's own cancellation list regularly (free).</li>
-  <li>Check your three nearest centres for shorter waits.</li>
-  <li>Change your date yourself on gov.uk, at least 10 full working days ahead (Monday to Saturday count).</li>
-  <li>List your test on TestNow and see if another learner wants to swap.</li>
-  <li>Never pay anyone for a test date — DVSA is the only place a booking is made.</li>
+  <li>Check the official service now and then, at different times of day. Use one device.</li>
+  <li>Find your 3 nearest centres and check their dates too.</li>
+  <li>Count your changes. You have 2 on a car test.</li>
+  <li>Give at least 10 full working days' notice (Monday to Saturday count).</li>
+  <li><a href="/#swap-form">List your test on TestNow</a> to look for a swap at the same time.</li>
+  <li>Never pay anyone for a test date, and never use a slot-scanning app.</li>
 </ol>
 `,
     faq: [
-      ["Is it actually legal to swap driving tests with a stranger?", "Yes. Swaps are done by phoning DVSA on 0300 200 1122, and both learners must hold a live booking for the same type of test. Nobody is buying or selling anything — TestNow just helps you find each other."],
-      ["Can a driving instructor get me an earlier test?", "No. Only the learner can request a change or a swap — DVSA won't action one from an instructor. An instructor can help you decide which centres or dates to try, but the call to DVSA has to come from you."],
-      ["Do paid 'test finder' bots actually work?", "They automate the same free cancellation checker anyone can use on gov.uk. Using one also means handing your licence number and payment details to a site with no DVSA relationship."],
-      ["How often should I check for a cancellation?", "There's no fixed schedule — cancellations appear at random as other learners change or cancel. Checking a few times a week, especially early morning, tends to catch more than checking once."],
+      ["When do earlier driving test slots appear?", "Whenever another learner changes or cancels their test, at any time of the week. They are not released at 6am on Mondays. Monday 6am is when DVSA releases new appointments, 24 weeks ahead. Source: GOV.UK, Driving test appointments: release dates and finding earlier tests."],
+      ["Is there a DVSA waiting list or cancellation alert?", "Not at most centres. GOV.UK says there is no waiting list or cancellation list at most test centres, and DVSA cannot notify you when earlier appointments come up. Some centres that do not open every day may offer to put your test on hold."],
+      ["Will calling DVSA get me an earlier test?", "No. GOV.UK says DVSA's customer service agents cannot create new appointments. You call DVSA to complete a swap with another learner, not to find a new slot."],
+      ["How often can I check for earlier tests without being blocked?", "GOV.UK asks you not to search the service repeatedly over a short period, and not to use more than one device at the same time. Using apps or sites that scan for slots is not allowed since 12 May 2026, and DVSA can suspend your online access or cancel your booking."],
+      ["Can my driving instructor get me an earlier test?", "No. Since 12 May 2026 only the learner can book, change, cancel or swap their own test. Your instructor can still help you decide which nearby centres and dates make sense."],
+      ["Should I cancel my test and rebook to get an earlier one?", "Usually only as a last resort. You get your fee back automatically if you cancel a car test with 10 full working days' notice, but you lose your date and an earlier one is not promised. If you still have a change left, changing or swapping keeps your booking."],
+      ["Does TestNow cost anything, and can it promise an earlier test?", "TestNow is free for learners and never asks for money. It cannot promise an earlier test. It matches you with other learners who want to swap, and a match depends on who has listed near you."],
     ],
   },
   {
@@ -230,63 +292,119 @@ const GUIDES = [
   },
   {
     slug: "swap-driving-test-date",
+    updated: "2026-12-11",
     nav: "How a swap works",
-    title: "How to swap your driving test date with another learner | TestNow",
-    desc: "Step-by-step: how a DVSA learner-to-learner test swap actually works, what you need before you call, and what TestNow does (and doesn't do) to help you find a match.",
-    h1: "How to swap your driving test date",
-    lede: "Two learners, two dates, and both of you phone DVSA. Here's exactly how a test swap works, what you need ready, and where TestNow fits in.",
+    title: "Swap your driving test date with another learner | TestNow",
+    desc: "How a driving test date swap works. DVSA's swap rules, what to have ready, the same-day phone calls, and how to find a swap partner free.",
+    h1: "How to swap your driving test date with another learner",
+    lede: "To swap your driving test date, you need a learner who has a test you want and wants yours. You both phone DVSA on the same day, and DVSA swaps the two bookings. A swap uses one of your 2 changes and must be asked for at least 10 full working days before the earlier test. Here is every step, the rules, and how TestNow helps you find a partner.",
     body: `
-<h2>What a swap actually is</h2>
-<p>A driving test swap is DVSA exchanging two already-booked practical test appointments between two learners — you take their date and centre, they take yours. DVSA carries out the exchange itself over the phone; nothing changes hands online, by email or by text.</p>
+<p class="note">Rules checked against GOV.UK in December 2026. TestNow is independent and is not DVSA.</p>
 
-<h2>What you need before you're ready to swap</h2>
+<h2>What a driving test swap is</h2>
+<p>A swap exchanges two existing test bookings between two learners. You take their date, time and centre. They take yours. DVSA makes the swap when you both phone it (<a href="https://www.gov.uk/guidance/swapping-your-driving-test-with-another-learner-driver" target="_blank" rel="noopener">GOV.UK: swapping your driving test with another learner driver</a>).</p>
+<table>
+  <tr><th></th><th>What happens</th><th>Uses a change?</th></tr>
+  <tr><td>Change</td><td>You pick a new date or centre from those shown online</td><td>Yes, one</td></tr>
+  <tr><td>Swap</td><td>You take another learner's exact booking and they take yours</td><td>Yes, one each</td></tr>
+  <tr><td>Cancel</td><td>You give up your booking. Fee back automatically with 10 full working days' notice</td><td>No, but you lose your date</td></tr>
+</table>
+<p class="note">Sources: <a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">2026 booking rules</a>, <a href="https://www.gov.uk/cancel-driving-test" target="_blank" rel="noopener">cancel your driving test</a>.</p>
+
+<h2>Is swapping a driving test legal?</h2>
+<p>Yes. GOV.UK has its own guide to swapping with another learner. Since 12 May 2026, only the learner can change, cancel or swap their own test. GOV.UK says: "Only you are allowed to change, cancel or swap your own driving test." Your driving instructor cannot do it for you (<a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK: 2026 booking rules</a>).</p>
+<p>Each learner makes their own call to DVSA. Swaps can't be done by email or webchat.</p>
+
+<h2>DVSA's swap rules</h2>
+<table>
+  <tr><th>Rule</th><th>What GOV.UK says</th></tr>
+  <tr><td>Test type</td><td>Same type only. Weekday with weekday. Evening, weekend or bank holiday with the same. Extra-time tests with extra-time tests. Extended tests for disqualified drivers only with the same kind of extended test.</td></tr>
+  <tr><td>Test centre</td><td>The other test must be at your centre, one of the 3 nearest to it, or the centre you first booked. This must work for both of you.</td></tr>
+  <tr><td>Notice</td><td>At least 10 full working days before the earlier test. Monday to Saturday count. Sundays and public holidays don't.</td></tr>
+  <tr><td>Changes</td><td>You both need at least one of your 2 changes left. The swap uses one each.</td></tr>
+  <tr><td>Calls</td><td>You both call 0300 200 1122, option 2, on the same day. Monday to Friday, 8am to 5pm.</td></tr>
+</table>
+<p class="note">Source: <a href="https://www.gov.uk/guidance/swapping-your-driving-test-with-another-learner-driver" target="_blank" rel="noopener">GOV.UK: swapping your driving test</a>.</p>
+
+<h2>What you need for the call</h2>
 <div class="card">
   <ul>
-    <li>A live DVSA practical test booking of your own (a swap exchanges two existing bookings — it can't create a new one).</li>
-    <li>Your booking reference number.</li>
-    <li>Exactly the same type of test as the learner you're swapping with: weekday (£62) with weekday, evening/weekend/bank holiday (£75) with the same, and extra-time or extended tests only with the same kind.</li>
-    <li>At least 1 of your 2 allowed changes left (a swap counts as one), and the same for them.</li>
-    <li>Your instructor's confirmation that you'll be ready and they're available on the new date.</li>
-    <li>A centre that satisfies DVSA's location rule for both of you: the same centre, one of your three nearest, or the centre you first booked at.</li>
-    <li>A learner who wants your date and centre, and has one you want.</li>
+    <li>Your driving licence number.</li>
+    <li>Your own booking reference and the other learner's booking reference.</li>
+    <li>The payment card used to book the test. You don't need it if your instructor booked before 12 May 2026.</li>
+    <li>The date, time and centre of your test and of the test you are swapping to.</li>
+    <li>Details of any driving tests you have taken before.</li>
   </ul>
+  <p class="note">Source: <a href="https://www.gov.uk/guidance/swapping-your-driving-test-with-another-learner-driver" target="_blank" rel="noopener">GOV.UK</a>. Share only your booking reference with the other learner. Never give them your licence number, card details, address, phone number or email.</p>
 </div>
 
-<h2>Step by step</h2>
+<h2>How to swap your test, step by step</h2>
 <ol class="steps">
-  <li><b>Find a match.</b> This is the hard part done alone — you need someone with a test they don't want who'd happily take yours. <a href="/#swap-form">List your test on TestNow</a> and we match you automatically with learners who fit, or browse the <a href="/#board">live board</a> and request a swap directly.</li>
-  <li><b>Agree the exact details.</b> Confirm the precise date, time and centre each of you is taking on, in a chat where neither of you sees the other's real name or phone number.</li>
-  <li><b>Both of you call DVSA, separately, on the same day.</b> Phone <b>0300 200 1122</b> and choose option 2 (Monday–Friday, 8am–5pm). Swaps can't be requested online, by email, webchat or text. Request it at least 10 full working days before the earlier of the two tests (Monday to Saturday count as working days; Sundays and public holidays don't).</li>
-  <li><b>DVSA matches the two requests.</b> Learner 1 calls first and DVSA records the request (and won't say whether it worked). Learner 2 then calls the same day and DVSA completes the swap.</li>
-  <li><b>DVSA moves both bookings.</b> There's no separate confirmation email — your next DVSA reminder will show the new details.</li>
+  <li><b>Check you can swap.</b> You need a live booking, at least one change left, and enough notice before the earlier test.</li>
+  <li><b>Find a partner.</b> This is the hard part. <a href="/#swap-form">List your test on TestNow</a> and we match you automatically, or browse the <a href="/#board">live board</a> and request a test you like.</li>
+  <li><b>Agree the details.</b> Confirm the exact date, time, centre and test type of both tests. Check you both have a change left.</li>
+  <li><b>Agree who calls first, and when.</b> Pick a weekday. Plan to make both calls early in the day.</li>
+  <li><b>Learner 1 calls DVSA.</b> Ring 0300 200 1122 and choose option 2. Give your details and the other learner's booking reference.</li>
+  <li><b>Learner 2 calls the same day.</b> Call by 4pm. The request expires at the end of the day. If learner 2 does not call, DVSA won't tell learner 1, so agree the timing in advance.</li>
+  <li><b>Check your email.</b> Each learner gets an email with their new booking details once the swap is complete. Then tell your instructor.</li>
 </ol>
+<p class="note">Source: <a href="https://www.gov.uk/guidance/swapping-your-driving-test-with-another-learner-driver" target="_blank" rel="noopener">GOV.UK: swapping your driving test</a>.</p>
 
-<h2>On the day</h2>
-<div class="card">
-  <ul>
-    <li>Learner 1 calls DVSA first. Learner 2 calls the same day, and should ring by <b>4pm</b> — later and there may not be time to finish.</li>
-    <li>The request expires at the end of the day, and DVSA won't tell learner 1 whether it worked. If either test changes after learner 1's call, the request is void. Learner 1 can call again to withdraw consent.</li>
-    <li>Have ready: your own licence number and booking reference, the <b>other</b> learner's booking reference, the card you booked with (not needed if your instructor booked before 12 May 2026), the date, time and centre of both tests, and details of any previous tests. DVSA never asks for your full card number or security code.</li>
-    <li>Swap booking references with each other, but never give them your licence number, theory certificate number, address, phone, email or card details.</li>
-  </ul>
-</div>
+<h2>Why a swap might not go through</h2>
+<p>Most failed swaps break one of the rules above. Check these before anyone calls:</p>
+<ul>
+  <li>The two tests are different types, for example weekday and weekend.</li>
+  <li>The centre rule does not work for one of you.</li>
+  <li>There are fewer than 10 full working days before the earlier test.</li>
+  <li>One of you has already used both changes.</li>
+  <li>The second learner did not call on the same day, so the request expired.</li>
+  <li>One of you changed your test after learner 1 called. That cancels the request.</li>
+  <li>The details given in the two calls did not match.</li>
+</ul>
+<p>A request that is still open must be completed, or left to expire, before either of you can start a new swap.</p>
+<p>If you are not sure where you stand after the calls, check your booking at <a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">gov.uk/change-driving-test</a> before you plan lessons.</p>
 
-<h2>What TestNow does — and doesn't do</h2>
+<h2>How to find a swap partner</h2>
+<p>You can ask around in groups on social media, but that usually means sharing your phone number with strangers. It also makes you an easy target for people selling fake test dates. Read <a href="/guides/driving-test-cancellation-scams.html">how test date scams work</a>.</p>
+<p>TestNow is built for this one job. You list the test you have and the test you want. We look for a learner going the other way.</p>
+
+<h2>How TestNow helps</h2>
 <div class="card warm">
-  <p><b>We do:</b> match you anonymously with another learner who wants what you have, strip out phone numbers and contact details from chat messages automatically, and it's completely free.</p>
-  <p><b>We don't:</b> log in to your DVSA account, hold your licence details, make the phone call for you, charge you anything, or guarantee a match — you still need to find someone whose date and centre work for you both.</p>
+  <ul>
+    <li><b>Free.</b> Listing, matching and chat are free for learners. We never ask for money.</li>
+    <li><b>Quick to list.</b> Under two minutes, no sign-up, and no booking reference needed to list.</li>
+    <li><b>Automatic matching.</b> We match on centre, date and test type, for both of you. The centre can be the one you want or one of its 3 nearest. Same test type only. Or request a test from the board and its owner decides.</li>
+    <li><b>Earlier means earlier.</b> If you ask for a test ASAP, within 2 weeks or within a month, by default we only pair you with a test on the same day as yours or earlier.</li>
+    <li><b>Only swappable tests.</b> We do not list or match tests less than 13 working days away. That is DVSA's 10 days plus 3 spare.</li>
+    <li><b>Anonymous chat.</b> The board never shows your name, email or phone. Chat uses set questions. Phone numbers and links can't be shared, and there is a Report button.</li>
+    <li><b>A door on every chat.</b> The chat asks for your 8-digit booking reference, so a copied link opens nothing. Links stop working 48 hours after a chat closes.</li>
+    <li><b>Guided checks.</b> Six short steps confirm the reference, date, time, centre, test type, and that you have 1 of your 2 changes left.</li>
+    <li><b>A call plan.</b> It shows who calls first, that the other learner calls the same day (ideally by 4pm), DVSA's opening hours, and the other learner's booking reference to read out.</li>
+  </ul>
+  <p><b>We don't:</b> log in to your DVSA account, make the call for you, or promise a match. TestNow is not affiliated with DVSA.</p>
 </div>
-<a class="cta" href="/#swap-form">List my test — free</a>
-<a class="cta ghost" href="/test-centres/">Browse tests by centre</a>
+<a class="cta" href="/#swap-form">List my test, free</a>
+<a class="cta ghost" href="/#board">Browse the live board</a>
+<a class="cta ghost" href="/test-availability.html">See tests by centre</a>
 
-<h2>If you can't find a match right away</h2>
-<p>Match speed depends on how many other learners near your centre also want to swap. Being flexible about which of your three nearest centres you'd accept — see <a href="/guides/change-driving-test-centre.html">changing your test centre</a> — widens your options considerably. You can also check DVSA's own cancellation list on gov.uk in parallel; see our guide to <a href="/guides/how-to-get-an-earlier-driving-test.html">getting an earlier test</a> for every legitimate route.</p>
+<h2>If you can't find a match yet</h2>
+<p>Matches depend on how many learners near you want to swap. To widen your chances:</p>
+<ul>
+  <li>Accept any of your 3 nearest centres. See <a href="/guides/change-driving-test-centre.html">changing your test centre</a>.</li>
+  <li>Be flexible on the date if you can.</li>
+  <li>Keep checking the official booking service at the same time. See <a href="/guides/how-to-get-an-earlier-driving-test.html">how to get an earlier driving test</a>.</li>
+  <li>Browse <a href="/test-centres/">tests by centre</a> to see what learners near you have listed.</li>
+</ul>
 `,
     faq: [
-      ["Do I need my licence number to swap?", "You'll need your own licence number for your call to DVSA, but never give it to the other learner. You only exchange booking references."],
-      ["How much notice does DVSA need for a swap?", "DVSA needs the request at least 10 full working days before the earlier of the two tests (Monday to Saturday count; Sundays and public holidays don't), so agree your swap with plenty of time to spare. A swap counts as one of your 2 allowed changes (both learners need at least 1 left), so check how many you have used (<a href=\"https://www.gov.uk/change-driving-test\" target=\"_blank\" rel=\"noopener\">gov.uk/change-driving-test</a>)."],
-      ["Can I swap a car test for a motorcycle test?", "No. The test type has to match exactly: weekday with weekday, evening/weekend/bank holiday with the same, and extra-time or extended tests only with the same kind."],
-      ["Does TestNow charge for a swap?", "No. Listing your test, matching and chatting with another learner is completely free. The swap itself is a normal DVSA phone call — DVSA doesn't charge for it either."],
+      ["Is it legal to swap driving tests with another learner?", "Yes. GOV.UK has a guide to swapping your driving test with another learner driver. Each learner must make their own call to DVSA. Since 12 May 2026 nobody else, including an instructor, can do it for you."],
+      ["How do I swap my driving test date?", "Find a learner with the same type of test who wants your date and has one you want. Agree the details, then both phone DVSA on 0300 200 1122, option 2, on the same day. Learner 2 should call by 4pm. You each get an email with the new details once it is done."],
+      ["How much notice does DVSA need for a swap?", "The swap must be requested at least 10 full working days before the earlier of the two tests. Monday to Saturday count as working days. Sundays and public holidays do not."],
+      ["Does a swap use one of my changes?", "Yes. A swap uses one change for each learner, and you both need at least one of your 2 allowed changes left."],
+      ["What do I need ready when I call DVSA?", "Your licence number, your booking reference, the other learner's booking reference, the card used to book (not needed if your instructor booked before 12 May 2026), the date, time and centre of both tests, and details of any previous driving tests."],
+      ["Can I swap a weekday test for a weekend test?", "No. You can only swap with a learner who has the same type of test booking. Weekday swaps with weekday, and evening, weekend or bank holiday with the same."],
+      ["Do I give the other learner my licence number?", "No. You only need each other's booking reference. Never share your licence number, card details, address, phone or email."],
+      ["Does it cost anything to swap?", "TestNow is free for learners and never asks for money. GOV.UK does not list a separate fee for a swap."],
     ],
   },
   {
@@ -326,42 +444,94 @@ const GUIDES = [
   },
   {
     slug: "change-driving-test-centre",
+    updated: "2026-12-11",
     nav: "Change your centre",
-    title: "How to change your driving test centre | TestNow",
-    desc: "How to change which DVSA test centre you're booked at, what the three-nearest-centre rule means since June 2026, and how to find a quieter centre nearby.",
-    h1: "How to change your driving test centre",
-    lede: "Moving your test to a different centre can mean an earlier date — but DVSA limits how far you can move. Here's how it works and how to pick well.",
+    title: "Change driving test centre or location: UK rules | TestNow",
+    desc: "How to change your driving test centre or location in the UK. The 3 nearest centres rule, your 2 changes, the notice needed, and fees.",
+    h1: "How to change your driving test centre or location",
+    lede: "You can change your driving test centre (your test location) on GOV.UK. It is free with at least 10 full working days' notice. Since 9 June 2026 you can only move a booked test to one of the 3 centres nearest to where it is booked, or back to the centre you first booked. Each change uses one of your 2 changes on a car test.",
     body: `
-<h2>The rule you need to know</h2>
-<p>Since 9 June 2026, once your test is booked, DVSA only lets you change it to one of the <b>three test centres nearest</b> to your original one — this was introduced to stop learners booking at far-flung centres with no intention of testing there. You can still choose freely when you first book; the restriction applies to changes after that.</p>
+<p class="note">Rules checked against GOV.UK in December 2026. TestNow is independent and is not DVSA.</p>
 
-<h2>How to change centre</h2>
+<h2>The rules for changing your test centre</h2>
+<table>
+  <tr><th>Rule</th><th>What it says</th><th>Source</th></tr>
+  <tr><td>Where you can move</td><td>Any of the 3 centres nearest to where your test is booked, or back to the centre you first booked. Since 9 June 2026.</td><td><a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>How many changes</td><td>2 for car tests, since 31 March 2026. Other test types keep 6.</td><td><a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>Date and centre together</td><td>Counts as one change.</td><td><a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>After your last change</td><td>You must cancel and rebook.</td><td><a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>Notice for a free change</td><td>10 full working days for car tests, 3 for other tests. Monday to Saturday count. Sundays and public holidays don't.</td><td><a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>Pricier or cheaper slot</td><td>Move to an evening, weekend or bank holiday slot and you pay the difference. Move to a cheaper slot and the difference is refunded.</td><td><a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+  <tr><td>Who can change it</td><td>Only the learner, since 12 May 2026.</td><td><a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a></td></tr>
+</table>
+<p>Car test fees are £62 on a weekday and £75 for evenings, weekends and bank holidays (<a href="https://www.gov.uk/driving-test-cost" target="_blank" rel="noopener">GOV.UK: driving test cost</a>).</p>
+
+<h2>What are my 3 nearest test centres?</h2>
+<p>The rule is about the centre where your test is booked, not where you live. GOV.UK's wording is "any of the 3 centres nearest to where your test is booked" (<a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">source</a>). So if you booked a centre far from home, your 3 nearest are near that centre.</p>
+<p>When you list a test on TestNow, the form shows the 3 nearest centres to the one you pick. Our <a href="/test-centres/">test centre pages</a> also list nearby centres. Treat both as a guide. The official booking service has the final say on which centres you can choose.</p>
+
+<h2>How to change your test centre online</h2>
 <ol class="steps">
-  <li>Go to <a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">gov.uk/change-driving-test</a> and sign in with your licence number and booking reference.</li>
-  <li>Choose one of your three nearest eligible centres.</li>
-  <li>Pick from the available dates shown — this is also where DVSA's own cancellation slots appear.</li>
-  <li>Confirm at least 10 full working days before your current test (Monday to Saturday count), and within your remaining change limit (currently two changes before you'd need to cancel and rebook).</li>
+  <li><b>Get your details ready.</b> You need your driving licence number and your test booking reference.</li>
+  <li><b>Check the notice.</b> Count 10 full working days back from your current test. Monday to Saturday count.</li>
+  <li><b>Check your changes.</b> You get 2 on a car test. Changing the date and centre in one go counts as one change.</li>
+  <li><b>Sign in.</b> Go to <a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">gov.uk/change-driving-test</a>.</li>
+  <li><b>Choose a new centre.</b> Pick one of the centres the service offers you.</li>
+  <li><b>Pick a date.</b> Choose from the dates shown. Earlier dates appear when other learners change or cancel, so the list can differ later in the day.</li>
+  <li><b>Pay any difference.</b> If you move from a weekday to an evening, weekend or bank holiday slot, you pay the difference.</li>
+  <li><b>Tell your instructor.</b> They cannot make the change for you, but they need to know the new centre and date.</li>
 </ol>
 
-<h2>Pros and cons of moving centre</h2>
+<h2>Can I go back to my original test centre?</h2>
+<p>Yes. As well as your 3 nearest centres, you can move back to the centre you first booked (<a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a>). It still uses one of your changes.</p>
+<p>If your booking was made before 9 June 2026, this means the centre it was booked at on 9 June, not where you first booked.</p>
+
+<h2>What if my test is less than 10 working days away?</h2>
+<p>You can still change it, but with less than 10 full working days' notice for a car test, GOV.UK says you have to pay for a new test. If you cannot find a date that works, you can cancel, but you only get a refund with the same notice. You can apply for a refund if the short notice was caused by illness or injury, a bereavement, a school or college exam, or a stolen licence (<a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">GOV.UK: change your driving test</a>). A swap also needs 10 full working days before the earlier test, so a swap will not help this close to the date either.</p>
+
+<h2>Trade-offs of moving centre</h2>
 <div class="card">
-  <p><b>Pros:</b> a nearby centre can have a shorter wait, meaning an earlier test; smaller centres sometimes run quieter than city-centre ones; you get to pick from whatever dates are currently open there.</p>
-  <p><b>Cons:</b> a different centre means different roads, junctions and hazards to get used to — lessons in the actual test area help; you're limited to your three nearest, so options may be narrower than you'd like; each change uses up one of your limited changes on that booking.</p>
+  <ul>
+    <li><b>Different roads.</b> A new centre means new junctions, roundabouts and local hazards. A few lessons around the new centre help.</li>
+    <li><b>Travel.</b> Think about how you will get there on the day, and how long it takes.</li>
+    <li><b>Your instructor.</b> Check they cover the new area and are free on the new date.</li>
+    <li><b>Cost.</b> A weekend or evening slot costs more than a weekday one.</li>
+    <li><b>Changes.</b> Each move uses one of your 2 changes, so a small gain may not be worth it.</li>
+  </ul>
 </div>
 
-<h2>Finding a quieter centre nearby</h2>
-<p>Our <a href="/test-centres/">test centre pages</a> list the centres DVSA treats as nearby to each other and show live tests learners have listed at each — a useful signal alongside DVSA's own <a href="/guides/driving-test-waiting-times.html">official waiting time figures</a> when deciding where to move.</p>
-<a class="cta" href="/test-centres/">Browse test centres</a>
+<h2>Ask your instructor first</h2>
+<p>Since 12 May 2026 instructors can no longer book, change or cancel tests for their pupils (<a href="https://www.gov.uk/guidance/changes-to-driving-test-booking-rules-in-2026" target="_blank" rel="noopener">GOV.UK</a>). But a good instructor knows the local centres, and whether you will be ready for an earlier date. Ask them before you spend a change.</p>
 
-<h2>Another route: swap instead of change</h2>
-<p>If a learner already booked at one of your nearby centres wants your date, and you want theirs, DVSA can swap you directly by phone rather than you hunting for an open slot yourself. See <a href="/guides/swap-driving-test-date.html">how a swap works</a>, or list your test and let TestNow find a match for you.</p>
-<a class="cta" href="/#swap-form">List my test — free</a>
+<h2>Change centre or swap?</h2>
+<p>Changing means picking from the dates the booking service shows. See <a href="/guides/change-driving-test-date.html">how to change your driving test date</a>. Swapping means taking another learner's exact booking while they take yours. Both use one change. The same centre rule applies to a swap: the other test must be at your centre, one of its 3 nearest, or the centre you first booked, and this must work for both of you (<a href="https://www.gov.uk/guidance/swapping-your-driving-test-with-another-learner-driver" target="_blank" rel="noopener">GOV.UK: swapping your test</a>).</p>
+<p>A swap helps when the dates you want are not showing online, but a learner at a nearby centre holds one. See <a href="/guides/swap-driving-test-date.html">how to swap your driving test date</a> and <a href="/guides/how-to-get-an-earlier-driving-test.html">how to get an earlier driving test</a>.</p>
+
+<h2>How TestNow helps</h2>
+<div class="card warm">
+  <ul>
+    <li><b>Free.</b> Listing, matching and chat are free for learners. We never ask for money.</li>
+    <li><b>Nearby centres built in.</b> We match on your wanted centre or one of its 3 nearest, for both learners. You can also choose any centre in your region.</li>
+    <li><b>Your choice of centres.</b> Set "exact centre only", or exclude centres you don't want. If you decline a match as "Wrong test centre", that centre is not offered to you again.</li>
+    <li><b>Same test type only.</b> We only pair tests of the same type.</li>
+    <li><b>Anonymous chat and a call plan.</b> Chat uses set questions and hides contact details. When you agree, you get a plan for the DVSA calls.</li>
+  </ul>
+  <p>We can't promise a match. It depends on who has listed near you. TestNow is not DVSA.</p>
+</div>
+<a class="cta" href="/#swap-form">List my test, free</a>
+<a class="cta ghost" href="/test-centres/">Browse test centres</a>
+<a class="cta ghost" href="/test-availability.html">See tests learners have listed</a>
+<p class="note">Our centre pages show tests listed on TestNow. They are not DVSA's figures. For official waits, see <a href="/guides/driving-test-waiting-times.html">driving test waiting times</a>.</p>
 `,
     faq: [
-      ["Can I move my test to any centre I like?", "Only when you first book. Once booked, DVSA limits changes to your three nearest test centres, a rule introduced on 9 June 2026."],
-      ["How many times can I change my test centre or date?", "Two changes are currently allowed on a booking before you need to cancel it and rebook from scratch, and each change needs at least 10 full working days' notice (Monday to Saturday count)."],
-      ["Will driving lessons at my old centre still help at the new one?", "The basics carry over, but book a lesson or two around your new test centre if you can — local junctions, roundabouts and typical routes vary and examiners test on real local roads."],
-      ["Is changing centre the same as swapping?", "No. Changing centre means picking from whatever dates DVSA currently shows as available at an eligible nearby centre. Swapping means exchanging your exact date with another learner who wants it, arranged directly with DVSA by phone."],
+      ["Can I change my driving test location?", "Yes. Since 9 June 2026 you can move a booked test to any of the 3 centres nearest to where it is booked, or back to the centre you first booked. Source: GOV.UK, Changes to driving test booking rules in 2026."],
+      ["How many times can I change my driving test centre?", "Car tests can be changed 2 times since 31 March 2026. Changing the date and centre together counts as one change. After that you must cancel and rebook. Other test types keep 6 changes."],
+      ["How much notice do I need to change my test centre for free?", "At least 10 full working days for a car test, or 3 for other tests. Monday to Saturday count as working days. Sundays and public holidays do not."],
+      ["Does changing my test centre cost anything?", "It is free with enough notice. If the new slot is an evening, weekend or bank holiday slot, you pay the difference. If it is cheaper, the difference is refunded. Car tests cost £62 on weekdays and £75 at evenings, weekends and bank holidays."],
+      ["How do I know my 3 nearest test centres?", "They are the 3 centres nearest to where your test is booked, not to your home. The official booking service shows which centres you can pick. TestNow's form and centre pages show nearby centres as a guide."],
+      ["Can I move my test back to my original centre?", "Yes. You can move back to the centre you first booked. It still uses one of your changes. If your booking was made before 9 June 2026, this means the centre it was booked at on 9 June, not where you first booked."],
+      ["Can my driving instructor change my test centre for me?", "No. Since 12 May 2026 only the learner can book, change, cancel or swap their test. Your instructor can still help you choose."],
+      ["Is changing centre the same as swapping?", "No. Changing means picking from the dates shown online. Swapping means taking another learner's booking while they take yours, done by phoning DVSA on the same day. Both use one change, and the same 3 nearest centres rule applies."],
     ],
   },
   {
@@ -441,7 +611,7 @@ function guideBody(g) {
   return `
 <nav class="crumbs"><a href="/">TestNow</a> › <a href="/guides/">Guides</a> › ${esc(g.nav)}</nav>
 <h1>${esc(g.h1)}</h1>
-<p class="byline" style="font-size:14px;color:#5b6b61;margin:-6px 0 14px;">Published <time datetime="${DATE}">${fmtUK(DATE)}</time> · by TestNow</p>
+<p class="byline" style="font-size:14px;color:#5b6b61;margin:-6px 0 14px;">Published <time datetime="${DATE}">${fmtUK(DATE)}</time>${g.updated ? ` · Updated <time datetime="${g.updated}">${fmtUK(g.updated)}</time>` : ""} · by TestNow</p>
 <p class="lede">${g.lede}</p>
 ${g.body}
 <h2>Questions</h2>
@@ -451,8 +621,8 @@ ${g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p style="margin-t
 
 function guidePage(g) {
   const url = `${SITE}/guides/${g.slug}.html`;
-  const jsonld = [breadcrumb(g.nav, url), article(g.title, g.desc, url, DATE), faqLd(g.faq)];
-  return shell({ title: g.title, desc: g.desc, slug: g.slug, body: guideBody(g), jsonld });
+  const jsonld = [breadcrumb(g.nav, url), article(g.title, g.desc, url, DATE, g.updated || DATE), faqLd(g.faq)];
+  return shell({ title: g.title, desc: g.desc, slug: g.slug, body: guideBody(g), jsonld, modified: g.updated || DATE });
 }
 
 function indexPage() {
