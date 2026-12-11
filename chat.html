@@ -602,7 +602,7 @@
           otherOnline = !!(seen && d.now && (d.now - seen < ONLINE_WINDOW));
           // v157: say so while the other person has never opened the chat
           if (YOU_ARE !== 'MOD' && SESSION_STATUS === 'open') {
-            metaText.textContent = 'You are ' + (YOUR_HANDLE || (YOU_ARE === 'A' ? 'Learner A' : 'Learner B')) + ' · ' + OTHER_HANDLE + (seen ? '' : ' · waiting for them to open the chat. We have told them. If they join after you leave this page, we email you. If they do not open their link at all, we close this chat, usually within a day or two, and your test can be matched again.'); // v189: true of the backend (v157 join email; v175 close needs 24h, daytime, and no link tap at all from them)
+            metaText.textContent = 'You are ' + (YOUR_HANDLE || (YOU_ARE === 'A' ? 'Learner A' : 'Learner B')) + ' · ' + OTHER_HANDLE + (seen ? '' : ' · waiting for them to open the chat. We have told them. If they join after you leave this page, we email you. If they do not join, we close this chat within two or three days and your test can be matched again.'); // v190: true of the backend (v157 join email; v175 close at 24h if they never tap the link, v190 close at 48h if they tap but never get past the door; daytime runs only, so at most about 62h)
           }
           otherDot.className = 'dot' + (otherOnline ? ' on' : '');
           renderActionBar();
