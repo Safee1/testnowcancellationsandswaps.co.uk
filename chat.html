@@ -217,7 +217,7 @@
        both sides why, and that the only legitimate route is DVSA itself. -->
   <div class="info" style="border-left:3px solid #d9822b;">
     🔒 <b>You're protected here.</b> Driving-test fraud is on the rise, so we've stepped up our security: this chat uses <b>set questions only</b>, so nobody can share phone numbers or links, ask you to pay, or pressure you. The swap itself is done by phoning <b>DVSA on 0300 200 1122</b> — never through another person, and it never costs money. If anything feels wrong, tap <b>⚠️ Report</b> or <b>Not interested</b>.
-    <br><br>🔗 <b>This link is personal to you.</b> Please don't share it or post it in group chats. We also ask for your booking reference at the door, so a link on its own opens nothing — and links stop working 48 hours after a chat closes.
+    <br><br>🔗 <b>This link is personal to you.</b> Please don't share it or post it in group chats. We also ask for your booking reference in the chat, which locks the chat to you — and links stop working 48 hours after a chat closes.
   </div>
 </div>
 
@@ -367,6 +367,13 @@
   // uses for HAS_EMAIL.
   let YOU_ARE = '', OTHER_HANDLE = '', YOUR_HANDLE = '', HANDLE_A_ = '', HANDLE_B_ = '', LAST_INDEX = 0, SESSION_STATUS = 'open', POLLING = true;
   let firstPollDone = false, flowStarted = false, awaiting = false;
+  let slotSendP191 = null;    // v191: the test-details send, so the reference send can wait for it
+  let REF_LAST = false;       // v191: open door, the booking reference is asked after the test details
+  let GATE_BOUND = true;      // v191: false while this side has no reference bound on the server yet
+  let otherRefHidden = false; // v191: the other learner has shared a reference we may not see until ours is in
+  function stepNo191(n) { return REF_LAST ? ({ 1: 5, 2: 1, 3: 2, 4: 3, 5: 4, 6: 6 })[n] : n; }
+  // v191: accept the reference however it is typed or pasted (spaces, dashes, dots); letters still mean a licence number
+  function cleanRef191(raw) { return String(raw || '').replace(/[\s\-.·_]/g, ''); }
   let DOOR_PASSED = false; // v189: true only once afterSession has run; no poll, ping or timer starts before that
   // Defaults to true (don't nag) until the backend confirms otherwise — an
   // older cached deploy won't send hasEmail at all, and treating "missing"
@@ -409,7 +416,11 @@
           if (/not found|invalid|token|forbidden/i.test(String(d.message || ''))) { showInvalidLink(); return; }
           throw new Error(d.message || 'failed');
         }
-        if (d.gateRequired && d.youAre !== 'MOD') { showGate('set', d); return; }
+        // v191: open door. When the backend says doorOpen, a side with no reference yet goes straight in;
+        // the reference is asked for after the test details (stepRef) and bound when it is shared.
+        if (d.gateRequired && d.youAre !== 'MOD' && !d.doorOpen) { showGate('set', d); return; }
+        REF_LAST = !!d.doorOpen && d.youAre !== 'MOD';
+        GATE_BOUND = !d.gateRequired;
         afterSession(d);
       })
       .catch(() => {
@@ -487,7 +498,7 @@
       + '<span class="g-warn">Share ONLY this. Never your licence number, payment card, address, phone or email.</span></div>';
     const c = gcard(mode === 'set' ? setHtml189 : '<div class="g-text">🔐 <b>Welcome back — your booking reference?</b> Enter the <b>8-digit DVSA booking reference</b> for the test you listed. You\'ll find it in your DVSA booking confirmation email or text, labelled "Booking reference" (8 digits, not the 16-character licence number). Only you know it, so a shared or screenshotted link can\'t open your chat as you.<span class="g-warn">Share ONLY this. Never your licence number, payment card, address, phone or email.</span></div>');
     const wrap = document.createElement('div'); wrap.className = 'g-controls';
-    const inp = document.createElement('input'); inp.type = 'text'; inp.setAttribute('inputmode', 'numeric'); inp.maxLength = 8; inp.placeholder = 'e.g. 68194673'; inp.setAttribute('autocomplete', 'off');
+    const inp = document.createElement('input'); inp.type = 'text'; inp.setAttribute('inputmode', 'numeric'); inp.maxLength = 16; inp.placeholder = 'e.g. 68194673'; inp.setAttribute('autocomplete', 'off');
     const btn = document.createElement('button'); btn.className = 'g-btn'; btn.textContent = 'Open my chat';
     const err = document.createElement('div'); err.className = 'g-err';
     const mismatch = 'That doesn\'t match the reference this chat was opened with. If it\'s definitely yours, email info@testnowcancellationsandswaps.co.uk from the address you listed with and we\'ll reset it. Tip: it is on your DVSA booking confirmation email.';
@@ -495,9 +506,9 @@
     else if (mode === 'verify' && gateTries > 0) err.textContent = mismatch;
     btn.onclick = function () {
       err.textContent = '';
-      const v = inp.value.replace(/\s+/g, '');
+      const v = cleanRef191(inp.value);
       if (/[a-zA-Z]/.test(v) || v.length === 16) { err.textContent = 'That looks like a driving licence number. Enter your 8-digit booking reference instead.'; return; }
-      if (!/^[0-9]{8}$/.test(v)) { err.textContent = 'Your booking reference is 8 digits, numbers only. Please check it.'; return; }
+      if (!/^[0-9]{8}$/.test(v)) { err.textContent = 'Your booking reference is 8 digits, numbers only. You typed ' + v.replace(/[^0-9]/g, '').length + ' digits. Please check it.'; return; }
       btn.disabled = true; inp.disabled = true;
       if (mode === 'verify') { gateTries++; saveGate(v); c.remove(); metaText.textContent = 'Connecting…'; initSession(); return; }
       tfetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'chatGateSet', sid: SID, tk: TK, ref: v, cid: CID, ua: String(navigator.userAgent || '').slice(0, 80) }) })
@@ -653,7 +664,8 @@
 
     if (t.indexOf(SIG_REF) === 0) {
       const ref = t.slice(SIG_REF.length).trim();
-      if (mine) { if (!myRef) myRef = ref; } else { otherRef = ref; }
+      // v191: until our own reference is in, the backend sends the other learner's as "hidden"
+      if (mine) { if (!myRef) myRef = ref; } else if (/^[0-9]{8}$/.test(ref)) { otherRef = ref; otherRefHidden = false; } else { otherRefHidden = true; if (GATE_BOUND && myRef && !otherRef) setTimeout(refetchOtherRef191, 2000); /* a poll answered just before our reference was bound */ }
       renderProgress(); renderActionBar(); return;
     }
     if (t.indexOf(SIG_SLOT) === 0) {
@@ -725,7 +737,7 @@
   function renderProgress() {
     if (!YOU_ARE) return;
     const mine = stageOf(myRef, slotSent, myDone);
-    const oth = stageOf(otherRef, !!otherSlot, otherDone);
+    const oth = stageOf(otherRef || otherRefHidden, !!otherSlot, otherDone);
     setDots('youDots', mine); setStage('youStage', mine);
     setDots('otherDots', oth); setStage('otherStage', oth);
     // Pinned here (not just the one-off swapinto card in the scrolling stream)
@@ -755,7 +767,7 @@
     }).finally(() => { sendBtn.disabled = false; input.focus(); });
   }
   function postRaw(text) {
-    return tfetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'chatSend', sid: SID, tk: TK, g: GATE, text: text }) })
+    return tfetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'chatSend', sid: SID, tk: TK, g: GATE, text: text, cid: CID, ua: String(navigator.userAgent || '').slice(0, 80) }) })
       .then(r => r.json()).then(j => {
         if (doorRequired189_(j)) return false; // v189: reference no longer set, the door card is showing again
         // Sending means the conversation is active — drop any idle backoff so
@@ -838,7 +850,7 @@
 
   function nextStep() {
     if (awaiting || SESSION_STATUS !== 'open') return;
-    if (!myRef) return stepRef();
+    if (!REF_LAST && !myRef) return stepRef(); // v191: with the open door the reference comes after the test details (below)
     if (!myDate) return stepDate();
     if (!myTime) return stepTime();
     if (!myCentre) return stepCentre();
@@ -849,9 +861,10 @@
       // every poll (see handleIncoming above), so a failed send here
       // self-heals on refresh — this just makes a silent desync visible
       // in the meantime instead of leaving both learners guessing.
-      postRaw(SIG_SLOT + [myDate, myTime, myCentre, myType].join('|')).then(ok => { if (!ok) showLocalError('⚠ That didn\'t send — refresh the page and try that step again.'); });
+      slotSendP191 = postRaw(SIG_SLOT + [myDate, myTime, myCentre, myType].join('|')); slotSendP191.then(ok => { if (!ok) showLocalError('⚠ That didn\'t send — refresh the page and try that step again.'); });
       renderProgress();
     }
+    if (!myRef) return stepRef(); // v191: open door, asked here once the learner has seen the match and given the test details
     if (myChangesLeft === null) return stepChanges();
     if (myInstructorOk === null) return stepInstructor();
     return finishSetup();
@@ -859,27 +872,60 @@
 
   function stepRef() {
     awaiting = true;
-    const c = gcard('<div class="g-text"><b>Step 1 of 6 — Booking reference.</b> What\'s your <b>8-digit booking reference</b>? It\'s on your DVSA confirmation email or text.<span class="g-warn">Share ONLY this. Never share your licence number, payment card, address, phone or email.</span></div>');
+    const oth191 = escapeHtml(OTHER_HANDLE || 'the other learner');
+    const c = gcard(REF_LAST
+      ? '<div class="g-text"><b>Step 5 of 6 — Booking reference.</b> What\'s your <b>8-digit DVSA booking reference</b>?'
+        + '<br><br><b>Where to find it:</b> It is the 8-digit number in your DVSA booking confirmation email. Search your inbox for \'DVSA\' or \'driving test booking\'. It is not your 16-character driving licence number.'
+        + '<br><br><b>Why we ask:</b> DVSA needs both booking references to swap tests. ' + oth191.charAt(0).toUpperCase() + oth191.slice(1) + ' gives theirs too. It also locks this chat to you, so a copied link cannot open it.'
+        + '<br><br><b>Not got it to hand?</b> Come back to this same link later. Your answers so far are saved.'
+        + '<span class="g-warn">Share ONLY this. Never share your licence number, payment card, address, phone or email.</span></div>'
+      : '<div class="g-text"><b>Step 1 of 6 — Booking reference.</b> What\'s your <b>8-digit booking reference</b>? It\'s on your DVSA confirmation email or text.<span class="g-warn">Share ONLY this. Never share your licence number, payment card, address, phone or email.</span></div>');
     const wrap = document.createElement('div'); wrap.className = 'g-controls';
-    const inp = document.createElement('input'); inp.type = 'text'; inp.setAttribute('inputmode', 'numeric'); inp.maxLength = 8; inp.placeholder = 'e.g. 68194673';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.setAttribute('inputmode', 'numeric'); inp.maxLength = 16; inp.placeholder = 'e.g. 68194673'; inp.setAttribute('autocomplete', 'off');
     if (GATE) inp.value = GATE; // v99: already given at the door — one tap to share it
     const btn = document.createElement('button'); btn.className = 'g-btn'; btn.textContent = 'Share';
     const err = document.createElement('div'); err.className = 'g-err';
     btn.onclick = function () {
       err.textContent = '';
-      const v = inp.value.replace(/\s+/g, '');
+      const v = cleanRef191(inp.value);
       if (/[a-zA-Z]/.test(v) || v.length === 16) { err.textContent = 'That looks like a driving licence number. Enter your 8-digit booking reference instead.'; return; }
-      if (!/^[0-9]{8}$/.test(v)) { err.textContent = 'Your booking reference is 8 digits, numbers only. Please check it.'; return; }
+      if (!/^[0-9]{8}$/.test(v)) { err.textContent = 'Your booking reference is 8 digits, numbers only. You typed ' + v.replace(/[^0-9]/g, '').length + ' digits. Please check it.'; return; }
       myRef = v; awaiting = false; inp.disabled = true; btn.disabled = true;
-      postRaw(SIG_REF + v).then(ok => { if (!ok) showLocalError('⚠ That didn\'t send — refresh the page and try that step again.'); });
+      // v191: sharing the reference binds it on the server (open door). Keep it on this phone first, so every
+      // request after the bind carries it. Only when nothing is bound yet: a bound side keeps the one it has.
+      const firstBind191 = !GATE_BOUND;
+      if (firstBind191) saveGate(v);
+      // the test-details send may still be in flight; let it land before the reference binds
+      (slotSendP191 || Promise.resolve()).then(() => postRaw(SIG_REF + v)).then(ok => {
+        if (!ok) { showLocalError('⚠ That didn\'t send — refresh the page and try that step again.'); return; }
+        if (firstBind191) { GATE_BOUND = true; refetchOtherRef191(); }
+      });
       renderProgress(); nextStep();
     };
     wrap.appendChild(inp); wrap.appendChild(btn); c.appendChild(wrap); c.appendChild(err); scrollDown(); inp.focus();
   }
 
+  // v191: the backend hides the other learner's reference until ours is bound. Once it is, read the chat
+  // again from the start and take only their reference from it (nothing is re-drawn).
+  function refetchOtherRef191() {
+    if (otherRef) return;
+    tfetch(SHEET_ENDPOINT + '?action=chatMessages&cs=' + encodeURIComponent(SID) + '&tk=' + encodeURIComponent(TK) + gateQs() + '&since=0')
+      .then(r => r.json())
+      .then(d => {
+        if (!d || d.result !== 'success' || !Array.isArray(d.messages)) return;
+        d.messages.forEach(m => {
+          const t = String(m.text || '');
+          if (m.sender === YOU_ARE || (m.sender !== 'A' && m.sender !== 'B') || t.indexOf(SIG_REF) !== 0) return;
+          const r = t.slice(SIG_REF.length).trim();
+          if (/^[0-9]{8}$/.test(r)) { otherRef = r; otherRefHidden = false; }
+        });
+        renderProgress(); renderActionBar();
+      }).catch(() => {});
+  }
+
   function stepDate() {
     awaiting = true;
-    const c = gcard('<div class="g-text"><b>Step 2 of 6 — Test date.</b> What date is your current test booked for?</div>');
+    const c = gcard('<div class="g-text"><b>Step ' + stepNo191(2) + ' of 6 — Test date.</b> What date is your current test booked for?</div>');
     const wrap = document.createElement('div'); wrap.className = 'g-controls';
     const inp = document.createElement('input'); inp.type = 'date';
     try { inp.min = new Date().toISOString().split('T')[0]; } catch (e) {}
@@ -894,7 +940,7 @@
 
   function stepTime() {
     awaiting = true;
-    const c = gcard('<div class="g-text"><b>Step 3 of 6 — Test time.</b> What time is your test?</div>');
+    const c = gcard('<div class="g-text"><b>Step ' + stepNo191(3) + ' of 6 — Test time.</b> What time is your test?</div>');
     const wrap = document.createElement('div'); wrap.className = 'g-controls';
     const inp = document.createElement('input'); inp.type = 'time';
     const btn = document.createElement('button'); btn.className = 'g-btn'; btn.textContent = 'Next';
@@ -905,7 +951,7 @@
 
   function stepCentre() {
     awaiting = true;
-    const c = gcard('<div class="g-text"><b>Step 4 of 6 — Test centre.</b> Which test centre is your test at?<span class="g-warn">DVSA rules: you can only swap with the same centre, one of your 3 nearest, or the centre you first booked at. This must be true for both of you.</span></div>');
+    const c = gcard('<div class="g-text"><b>Step ' + stepNo191(4) + ' of 6 — Test centre.</b> Which test centre is your test at?<span class="g-warn">DVSA rules: you can only swap with the same centre, one of your 3 nearest, or the centre you first booked at. This must be true for both of you.</span></div>');
     const wrap = document.createElement('div'); wrap.className = 'g-controls';
     const err = document.createElement('div'); err.className = 'g-err';
     const btn = document.createElement('button'); btn.className = 'g-btn'; btn.textContent = 'Next';
@@ -941,7 +987,7 @@
 
   function stepType() {
     awaiting = true;
-    const c = gcard('<div class="g-text"><b>Step 5 of 6 — Test type.</b> Which type is your test? You can only swap like-for-like.</div>');
+    const c = gcard('<div class="g-text"><b>Step ' + stepNo191(5) + ' of 6 — Test type.</b> Which type is your test? You can only swap like-for-like.</div>');
     const wrap = document.createElement('div'); wrap.className = 'g-controls';
     const b1 = document.createElement('button'); b1.className = 'g-btn'; b1.textContent = 'Weekday (£62)';
     const b2 = document.createElement('button'); b2.className = 'g-btn alt'; b2.textContent = 'Evening / weekend (£75)';
@@ -952,7 +998,7 @@
 
   function stepChanges() {
     awaiting = true;
-    const c = gcard('<div class="g-text"><b>Step 6 of 6 — Your eligibility.</b> Do you have at least <b>1 of your 2 allowed test changes</b> left? (You can\'t swap if you\'ve used both.)</div>');
+    const c = gcard('<div class="g-text"><b>Step ' + stepNo191(6) + ' of 6 — Your eligibility.</b> Do you have at least <b>1 of your 2 allowed test changes</b> left? (You can\'t swap if you\'ve used both.)</div>');
     const wrap = document.createElement('div'); wrap.className = 'g-controls';
     const yes = document.createElement('button'); yes.className = 'g-btn'; yes.textContent = 'Yes, I have a change left';
     const no = document.createElement('button'); no.className = 'g-btn alt'; no.textContent = 'No / not sure';
