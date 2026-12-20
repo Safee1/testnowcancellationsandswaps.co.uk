@@ -3342,8 +3342,8 @@
     });
   })();
 
-  // v195: instructor/school box. Required for every listing, except a learner who ticked
-  // "help finding an instructor" (they have none to name). Instructor listing for a pupil: relabelled.
+  // v195: instructor/school box. Required for every listing, including a learner who ticked
+  // "help finding an instructor" (still asked, relabelled: current or last instructor). Instructor listing for a pupil: relabelled.
   (function(){
     var f = document.getElementById('swap-form');
     var inp = document.getElementById('instructor');
@@ -3354,9 +3354,10 @@
     if (!f || !inp || !lab || !wrap) return;
     function sync(){
       var wantsHelp = !!(help && help.checked);
-      wrap.style.display = wantsHelp ? 'none' : '';
-      inp.required = !wantsHelp;
-      lab.textContent = (lb && lb.checked) ? 'Your name and driving school (you are the instructor)' : 'Your driving instructor and school';
+      wrap.style.display = '';
+      inp.required = true;
+      lab.textContent = (lb && lb.checked) ? 'Your name and driving school (you are the instructor)'
+        : (wantsHelp ? 'Your current or last driving instructor and school' : 'Your driving instructor and school');
     }
     if (help) help.addEventListener('change', sync);
     if (lb) lb.addEventListener('change', sync);
