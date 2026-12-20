@@ -1874,6 +1874,11 @@
           <input id="phone" name="phone" type="tel" required placeholder="07xxx xxxxxx" inputmode="tel" autocomplete="tel" aria-describedby="phone-hint">
           <p class="field-hint" id="phone-hint" style="margin:6px 0 0;font-size:13px;color:#555;">Used to tell you about a match, and by an instructor only if you ask for one above. Never shown on the board.</p>
         </div>
+        <div class="field full" id="instructor-field">
+          <label for="instructor" id="instructor-label">Your driving instructor and school</label>
+          <input id="instructor" name="instructor" type="text" required maxlength="80" placeholder="e.g. John Smith, ABC Driving School" autocomplete="off" aria-describedby="instructor-hint">
+          <p class="field-hint" id="instructor-hint" style="margin:6px 0 0;font-size:13px;color:#555;">We use this to work with local instructors. Never shown to other learners.</p>
+        </div>
       </div>
       <p class="field-error" id="submit-error" role="alert" hidden></p>
       <div class="form-submit">
@@ -2355,6 +2360,10 @@
       })(),
       website: form.website ? form.website.value : '', // honeypot — real users never see/fill this
       formLoadedAt: PAGE_LOADED_AT,
+      // v195: instructor + school (required unless the learner asked us to help find one).
+      // formV tells the backend this page asks the question, so a stale cached page is not rejected.
+      instructor: (form.instructor ? form.instructor.value.trim() : ''),
+      formV: 195,
       source: TN_SOURCE || ''
     };
 
@@ -3331,6 +3340,28 @@
       tick.required = wants;
       if (!wants) tick.checked = false;
     });
+  })();
+
+  // v195: instructor/school box. Required for every listing, except a learner who ticked
+  // "help finding an instructor" (they have none to name). Instructor listing for a pupil: relabelled.
+  (function(){
+    var f = document.getElementById('swap-form');
+    var inp = document.getElementById('instructor');
+    var lab = document.getElementById('instructor-label');
+    var wrap = document.getElementById('instructor-field');
+    var help = document.getElementById('wants-instructor-help');
+    var lb = document.getElementById('listed-by-instructor');
+    if (!f || !inp || !lab || !wrap) return;
+    function sync(){
+      var wantsHelp = !!(help && help.checked);
+      wrap.style.display = wantsHelp ? 'none' : '';
+      inp.required = !wantsHelp;
+      lab.textContent = (lb && lb.checked) ? 'Your name and driving school (you are the instructor)' : 'Your driving instructor and school';
+    }
+    if (help) help.addEventListener('change', sync);
+    if (lb) lb.addEventListener('change', sync);
+    f.addEventListener('reset', function(){ setTimeout(sync, 0); });
+    sync();
   })();
 
   // v107: instructor listings need their email — that's where the match
