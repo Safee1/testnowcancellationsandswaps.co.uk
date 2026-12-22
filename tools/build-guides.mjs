@@ -64,7 +64,7 @@ const STYLE = `<style>
   footer a { color:var(--muted); margin-right:12px; }
 </style>`;
 
-function shell({ title, desc, slug, body, jsonld, ogTitle, ogDesc, modified = DATE }) {
+function shell({ title, desc, slug, body, jsonld, ogTitle, ogDesc, modified = DATE, published = DATE }) {
   const url = slug ? `${SITE}/guides/${slug}.html` : `${SITE}/guides/`;
   return `<!DOCTYPE html>
 <html lang="en-GB">
@@ -76,7 +76,7 @@ ${HEAD_TRACKING}
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article">
-<meta property="article:published_time" content="${DATE}T09:00:00+01:00">
+<meta property="article:published_time" content="${published}T09:00:00+01:00">
 <meta property="article:modified_time" content="${modified}T09:00:00+01:00">
 <meta property="article:author" content="TestNow">
 <meta property="og:site_name" content="TestNow Cancellations &amp; Swaps">
@@ -292,7 +292,7 @@ const GUIDES = [
   },
   {
     slug: "swap-driving-test-date",
-    updated: "2026-12-11",
+    updated: "2026-12-22",
     nav: "How a swap works",
     title: "Swap your driving test date with another learner | TestNow",
     desc: "How a driving test date swap works. DVSA's swap rules, what to have ready, the same-day phone calls, and how to find a swap partner free.",
@@ -373,11 +373,12 @@ const GUIDES = [
   <ul>
     <li><b>Free.</b> Listing, matching and chat are free for learners. We never ask for money.</li>
     <li><b>Quick to list.</b> Under two minutes, no sign-up, and no booking reference needed to list.</li>
-    <li><b>Automatic matching.</b> We match on centre, date and test type, for both of you. The centre can be the one you want or one of its 3 nearest. Same test type only. Or request a test from the board and its owner decides.</li>
+    <li><b>Automatic matching.</b> We match on centre, date and test type, for both of you. We only pair two tests at the same centre, or at centres that are each among the other's 3 nearest. Same test type only. Or request a test from the board and its owner decides.</li>
     <li><b>Earlier means earlier.</b> If you ask for a test ASAP, within 2 weeks or within a month, by default we only pair you with a test on the same day as yours or earlier.</li>
+    <li><b>Later means later.</b> Not ready yet? Choose "Later date, I need more time" and we only pair you with a test at least a week after yours. See <a href="/guides/swap-for-a-later-driving-test.html">getting a later date</a>.</li>
     <li><b>Only swappable tests.</b> We do not list or match tests less than 13 working days away. That is DVSA's 10 days plus 3 spare.</li>
     <li><b>Anonymous chat.</b> The board never shows your name, email or phone. Chat uses set questions. Phone numbers and links can't be shared, and there is a Report button.</li>
-    <li><b>A door on every chat.</b> The chat asks for your 8-digit booking reference, so a copied link opens nothing. Links stop working 48 hours after a chat closes.</li>
+    <li><b>A lock on every chat.</b> The chat asks for your 8-digit booking reference, which locks it to you, so a copied link cannot open it after that. Links stop working 48 hours after a chat closes.</li>
     <li><b>Guided checks.</b> Six short steps confirm the reference, date, time, centre, test type, and that you have 1 of your 2 changes left.</li>
     <li><b>A call plan.</b> It shows who calls first, that the other learner calls the same day (ideally by 4pm), DVSA's opening hours, and the other learner's booking reference to read out.</li>
   </ul>
@@ -392,6 +393,7 @@ const GUIDES = [
 <ul>
   <li>Accept any of your 3 nearest centres. See <a href="/guides/change-driving-test-centre.html">changing your test centre</a>.</li>
   <li>Be flexible on the date if you can.</li>
+  <li>If you could do with more time, ask for a later date. Most learners want an earlier one, so a later-date listing is often easier to match.</li>
   <li>Keep checking the official booking service at the same time. See <a href="/guides/how-to-get-an-earlier-driving-test.html">how to get an earlier driving test</a>.</li>
   <li>Browse <a href="/test-centres/">tests by centre</a> to see what learners near you have listed.</li>
 </ul>
@@ -405,6 +407,68 @@ const GUIDES = [
       ["Can I swap a weekday test for a weekend test?", "No. You can only swap with a learner who has the same type of test booking. Weekday swaps with weekday, and evening, weekend or bank holiday with the same."],
       ["Do I give the other learner my licence number?", "No. You only need each other's booking reference. Never share your licence number, card details, address, phone or email."],
       ["Does it cost anything to swap?", "TestNow is free for learners and never asks for money. GOV.UK does not list a separate fee for a swap."],
+    ],
+  },
+  {
+    slug: "swap-for-a-later-driving-test",
+    published: "2026-12-22",
+    nav: "Need more time?",
+    title: "Not ready for your driving test? Get a later date | TestNow",
+    desc: "Not ready for your driving test? How to move it to a later date yourself, or swap it free with a learner who wants your earlier date.",
+    h1: "Not ready for your driving test? How to get a later date",
+    lede: "If your test is coming up too soon, you do not have to cancel and start again. You can move it yourself on GOV.UK, or swap it with a learner who wants your earlier date. Here is how both work and which to try first.",
+    body: `
+<p class="note">Rules checked against GOV.UK in December 2026. TestNow is independent and is not DVSA.</p>
+
+<h2>First, check the notice period</h2>
+<p>DVSA needs at least <b>10 full working days'</b> notice to change or swap a car test. Monday to Saturday count. Sundays and public holidays don't. Inside that window you can't move the test, so act as soon as you and your instructor think you need more time.</p>
+
+<h2>Option 1: move it yourself on GOV.UK</h2>
+<p>You can change your own test at <a href="https://www.gov.uk/change-driving-test" target="_blank" rel="noopener">gov.uk/change-driving-test</a>, free. Sign in with your driving licence number and booking reference and pick from the dates shown.</p>
+<div class="card">
+  <ul>
+    <li>It uses one of your <b>2 changes</b>.</li>
+    <li>You can only pick your own centre or one of the <b>3 nearest</b> to it. See <a href="/guides/change-driving-test-centre.html">changing your test centre</a>.</li>
+    <li>You choose from what is free on the day you look. The next free date can be a long way off.</li>
+  </ul>
+</div>
+<p>If a date that suits you shows up there, take it. It is the quickest route. More detail: <a href="/guides/change-driving-test-date.html">how to change your driving test date</a>.</p>
+
+<h2>Option 2: swap with a learner who wants your date</h2>
+<p>Most learners are trying to get an <b>earlier</b> test. If yours is sooner than you would like, it is exactly what many of them are looking for. In a swap you take their later date and they take yours. DVSA makes the swap when you both phone it.</p>
+<p>A swap is worth trying when the dates GOV.UK shows you are too far away, because you take a date another learner already holds.</p>
+<table>
+  <tr><th>Rule</th><th>What GOV.UK says</th></tr>
+  <tr><td>Test type</td><td>Same type only. Weekday with weekday. Evening, weekend or bank holiday with the same.</td></tr>
+  <tr><td>Test centre</td><td>The other test must be at your centre, one of the 3 nearest to it, or the centre you first booked. This must work for both of you.</td></tr>
+  <tr><td>Notice</td><td>At least 10 full working days before the earlier test.</td></tr>
+  <tr><td>Changes</td><td>You both need at least one of your 2 changes left. The swap uses one each.</td></tr>
+  <tr><td>Calls</td><td>You both call 0300 200 1122, option 2, on the same day. Monday to Friday, 8am to 5pm.</td></tr>
+</table>
+<p class="note">Source: <a href="https://www.gov.uk/guidance/swapping-your-driving-test-with-another-learner-driver" target="_blank" rel="noopener">GOV.UK: swapping your driving test with another learner driver</a>. Full steps: <a href="/guides/swap-driving-test-date.html">how a swap works</a>.</p>
+
+<h2>How to list your test for a later date on TestNow</h2>
+<ol class="steps">
+  <li><b>List your test.</b> It takes under two minutes and is free. No sign-up.</li>
+  <li><b>Choose "Later date, I need more time".</b> We then only match you with a test at least a week later than yours.</li>
+  <li><b>We look for a partner.</b> Same type of test, at your centre or one close enough for DVSA to swap for both of you.</li>
+  <li><b>Agree it in the chat.</b> The chat is anonymous. You only share your booking reference when you are both ready.</li>
+  <li><b>Both phone DVSA on the same day.</b> You each get an email with your new booking once the swap is done.</li>
+</ol>
+<a class="cta" href="/?want=later#swap-form">List my test for a later date, free</a>
+<a class="cta ghost" href="/#board">Browse the live board</a>
+<p><b>We don't:</b> log in to your DVSA account, make the call for you, or promise a match. Keep checking GOV.UK at the same time.</p>
+
+<h2>For driving instructors</h2>
+<p>If a pupil is not ready, their test date can help another learner instead of being wasted. Since 12 May 2026 only the learner can change or swap their own test, so they make the call to DVSA themselves. You can point them to this page, or list the test with them from the <a href="/#swap-form">swap form</a>.</p>
+`,
+    faq: [
+      ["Can I swap my driving test for a later date?", "Yes. A swap exchanges two bookings, so if another learner holds a later test and wants your earlier one, you can swap. Both tests must be the same type, the test centres must work for both of you under DVSA's rules, and you both phone DVSA on 0300 200 1122, option 2, on the same day."],
+      ["How much notice do I need to move my test to a later date?", "At least 10 full working days before the test, whether you change it yourself or swap. Monday to Saturday count as working days. Sundays and public holidays do not."],
+      ["Does moving my test use one of my changes?", "Yes. Changing the date yourself uses one of your 2 changes. A swap uses one change for each learner."],
+      ["Is it better to change the date myself or to swap?", "Look on GOV.UK first. If a date that suits you is free, changing it yourself is quickest. A swap is worth trying when the free dates are too far away, because you take a date another learner already holds."],
+      ["Can my instructor move my test for me?", "No. Since 12 May 2026 only the learner can change, cancel or swap their own test."],
+      ["Does it cost anything?", "Changing your test on GOV.UK is free with enough notice. TestNow is free for learners and never asks for money."],
     ],
   },
   {
@@ -611,7 +675,7 @@ function guideBody(g) {
   return `
 <nav class="crumbs"><a href="/">TestNow</a> › <a href="/guides/">Guides</a> › ${esc(g.nav)}</nav>
 <h1>${esc(g.h1)}</h1>
-<p class="byline" style="font-size:14px;color:#5b6b61;margin:-6px 0 14px;">Published <time datetime="${DATE}">${fmtUK(DATE)}</time>${g.updated ? ` · Updated <time datetime="${g.updated}">${fmtUK(g.updated)}</time>` : ""} · by TestNow</p>
+<p class="byline" style="font-size:14px;color:#5b6b61;margin:-6px 0 14px;">Published <time datetime="${g.published || DATE}">${fmtUK(g.published || DATE)}</time>${g.updated ? ` · Updated <time datetime="${g.updated}">${fmtUK(g.updated)}</time>` : ""} · by TestNow</p>
 <p class="lede">${g.lede}</p>
 ${g.body}
 <h2>Questions</h2>
@@ -621,8 +685,8 @@ ${g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p style="margin-t
 
 function guidePage(g) {
   const url = `${SITE}/guides/${g.slug}.html`;
-  const jsonld = [breadcrumb(g.nav, url), article(g.title, g.desc, url, DATE, g.updated || DATE), faqLd(g.faq)];
-  return shell({ title: g.title, desc: g.desc, slug: g.slug, body: guideBody(g), jsonld, modified: g.updated || DATE });
+  const jsonld = [breadcrumb(g.nav, url), article(g.title, g.desc, url, g.published || DATE, g.updated || g.published || DATE), faqLd(g.faq)];
+  return shell({ title: g.title, desc: g.desc, slug: g.slug, body: guideBody(g), jsonld, modified: g.updated || g.published || DATE, published: g.published || DATE });
 }
 
 function indexPage() {

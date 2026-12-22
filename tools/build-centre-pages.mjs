@@ -454,7 +454,7 @@ for (const x of CITIES.values()) {
 }
 
 const core = ["/", "/find-instructor.html", "/instructors.html", "/privacy.html", "/terms.html", "/cookies.html", "/report-concern.html", "/test-centres/", "/test-availability.html", "/just-passed.html", "/guides/",
-  "/guides/how-to-get-an-earlier-driving-test.html", "/guides/driving-test-cancellation-scams.html", "/guides/swap-driving-test-date.html",
+  "/guides/how-to-get-an-earlier-driving-test.html", "/guides/driving-test-cancellation-scams.html", "/guides/swap-driving-test-date.html", "/guides/swap-for-a-later-driving-test.html",
   "/guides/driving-test-waiting-times.html", "/guides/change-driving-test-centre.html", "/guides/change-driving-test-date.html", "/guides/what-to-do-after-passing-your-driving-test.html"];
 const today = new Date().toISOString().slice(0, 10);
 const urls = core.map((u) => SITE + u).concat(REGIONS.map((r) => `${SITE}/test-centres/${slug(r)}/`)).concat([...CITIES.keys()].map((k) => `${SITE}/test-centres/${slug(k)}/`)).concat([...bySlug.keys()].map((k) => `${SITE}/test-centres/${k}.html`));

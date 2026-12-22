@@ -1811,7 +1811,9 @@
             <option>Within a month</option>
             <option>A specific date</option>
             <option>I'm flexible</option>
+            <option>Later date, I need more time</option>
           </select>
+          <p class="field-hint" style="margin:6px 0 0;font-size:13px;color:#555;">Not ready for your test? Choose &ldquo;Later date&rdquo; and we only match you with a later test. <a href="/guides/swap-for-a-later-driving-test.html" target="_blank" rel="noopener">How it works</a></p>
         </div>
         <div class="field">
           <label for="wanted-region">Preferred region</label>
@@ -1960,6 +1962,7 @@
       <a href="guides/how-to-get-an-earlier-driving-test.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>How to get an earlier driving test</b><br><span style="font-size:13px; color:#58685F;">Every legit method — and the paid bots to avoid.</span></a>
       <a href="guides/driving-test-cancellation-scams.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>Driving test cancellation scams</b><br><span style="font-size:13px; color:#58685F;">How they work, red flags, how to report one.</span></a>
       <a href="guides/swap-driving-test-date.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>How to swap your test date</b><br><span style="font-size:13px; color:#58685F;">Step by step, from match to the DVSA phone call.</span></a>
+      <a href="guides/swap-for-a-later-driving-test.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>Not ready? Get a later test</b><br><span style="font-size:13px; color:#58685F;">Move it yourself, or swap with a learner who wants your date.</span></a>
       <a href="guides/driving-test-waiting-times.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>Driving test waiting times</b><br><span style="font-size:13px; color:#58685F;">Why they vary, and where to check the official figures.</span></a>
       <a href="guides/change-driving-test-centre.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>Changing your test centre</b><br><span style="font-size:13px; color:#58685F;">The three-nearest-centre rule, and how to pick well.</span></a>
       <a href="guides/what-to-do-after-passing-your-driving-test.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>Just passed? What next</b><br><span style="font-size:13px; color:#58685F;">Licence, insurance, and the first week sorted.</span></a>
@@ -2106,6 +2109,14 @@
   // PASTE YOUR DEPLOYED WEB APP URL BETWEEN THE QUOTES BELOW:
   const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbxpAa2f8VaJvKwQspRz0QEsp9KZIB_7ZIkMwskYPl2zjLgtsqoi8l_PqpvrtpQ7c2JO/exec";
   const PAGE_LOADED_AT = Date.now(); // bot guard: real humans never submit within ~2s of page load
+
+  // v198: /?want=later#swap-form (the "need more time" guide links here) preselects the later-date choice.
+  try {
+    if (/(?:^|[?&])want=later(?:&|$)/.test(location.search)) {
+      var wantLater198 = document.getElementById('wanted-when');
+      if (wantLater198) wantLater198.value = 'Later date, I need more time';
+    }
+  } catch (e) {}
 
   // ---- Source attribution: tag each submission with how the visitor arrived ----
   // First-touch wins: whatever source resolves on the very first page load of the
