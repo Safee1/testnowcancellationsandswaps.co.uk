@@ -1424,6 +1424,385 @@
   .toast .t-x:hover { color: var(--accent); }
   @media (max-width: 720px) { .toast { display: none; } }
   @media (prefers-reduced-motion: reduce) { .toast, .sticky-cta { transition: none; } }
+
+  /* =====================================================================
+     VISUAL REFRESH (Dec 2026). Presentation only: no behaviour lives here.
+     Everything below overrides the rules above, so deleting this block and
+     the matching markup tweaks puts the old look back.
+     Motif: two test slips changing places, and the white lines of a road.
+     ===================================================================== */
+  :root {
+    --deep: #075229;          /* hero, promise, footer */
+    --pink: #FFB0D2;          /* 5.6:1 on --deep; the call to action on dark areas */
+    --pink-pale: #FFE1ED;
+    --white: #FFFDF9;
+    --body: #24372C;          /* running text on light areas */
+    --hair: rgba(7,82,41,.18);
+    --field: #6E8A7A;         /* input outline, 3.7:1 on white */
+    --lift: 0 1px 2px rgba(7,50,26,.06), 0 10px 28px -12px rgba(7,50,26,.22);
+  }
+  body::before { display: none; }           /* full-page noise filter: costly to paint on phones */
+  .reveal { opacity: 1; transform: none; transition: none; } /* content is never hidden waiting for a scroll */
+  .hero-stats[hidden], .soonest[hidden] { visibility: hidden; } /* hold the space so nothing jumps when live numbers arrive */
+
+  /* Type */
+  h1.headline, .section-title, .promise h2, .waitmath h3, .step h3, .form-step-title,
+  .bcard .bcentre, .form-success h3, .enquiry-panel h3, .centre-alert h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-variation-settings: 'opsz' 40;     /* sturdier cut of the same typeface */
+    text-wrap: balance;
+  }
+  .section-head { display: block; margin-bottom: 40px; }
+  .section-title { font-size: clamp(32px, 4.2vw, 52px); font-weight: 700; line-height: 1.06; letter-spacing: -.022em; max-width: 22ch; }
+  .section-title em { font-style: normal; font-weight: inherit; color: inherit; }
+  section.block { padding: 96px 0; }
+
+  /* Buttons */
+  .btn { min-height: 48px; padding: 14px 24px; font-size: 16px; font-weight: 600; transition: background-color .18s ease, color .18s ease, transform .18s ease; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #9E0C4B; transform: none; }
+  .btn-primary:active { background: #860A40; }
+  .btn-ghost { border: 1.5px solid var(--ink); }
+
+  /* Header */
+  header.nav { padding: 12px 0; background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--hair); }
+  .logo-img { mix-blend-mode: multiply; }
+  nav.links a:not(.btn) { opacity: 1; font-size: 15px; font-weight: 500; padding: 12px 0; }
+  nav.links a:not(.btn):hover { text-decoration: underline; text-underline-offset: 5px; }
+  nav.links .btn { opacity: 1; min-height: 44px; padding: 12px 20px; font-size: 15px; }
+  .brand-tag small, .brand .brand-tag small { letter-spacing: .04em; text-transform: none; font-size: 13px; font-weight: 500; }
+
+  /* Hero */
+  .hero { background: var(--deep); color: var(--paper); padding: 72px 0 80px; overflow: hidden; }
+  .hero-lane { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .hero-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 64px; }
+  h1.headline { font-size: clamp(44px, 5.9vw, 84px); font-weight: 700; line-height: 1; letter-spacing: -.028em; max-width: 12ch; margin-bottom: 24px; color: var(--white); }
+  h1.headline em { color: var(--pink); font-weight: 600; }
+  h1.headline .strike::after { background: var(--pink); height: .075em; top: 56%; }
+  .lede { font-size: 20px; color: #E3EEDF; max-width: 46ch; margin-bottom: 30px; text-wrap: pretty; }
+  .hero .btn-primary { background: var(--pink); color: #06381D; min-height: 58px; padding: 18px 32px; font-size: 18px; }
+  .hero .btn-primary:hover { background: #fff; }
+  .hero .btn-ghost { border-color: transparent; color: var(--paper); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; padding: 14px 12px; }
+  .hero .btn-ghost:hover { background: rgba(255,255,255,.1); }
+  .hero .btn:focus-visible, .hero .soonest:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .trust { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 20px; }
+  .trust .eyebrow, .trust .cta-note { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; color: #E3EEDF; font-size: 15px; letter-spacing: 0; text-transform: none; }
+  .trust svg { width: 18px; height: 18px; color: var(--pink); flex: none; }
+  .soonest { border: 0; background: rgba(255,255,255,.1); color: var(--white); box-shadow: none; border-radius: 12px; padding: 12px 16px; margin-top: 26px; font-size: 15px; font-weight: 400; min-height: 48px; }
+  .soonest:hover { transform: none; box-shadow: none; background: rgba(255,255,255,.17); }
+  .soonest .flash { background: var(--pink); animation: none; }
+  .soonest .arrow { color: var(--pink); }
+  .hero-stats { border-top: 0; margin-top: 22px; padding-top: 0; gap: 14px 36px; }
+  .hero-stats div { min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+  .hero-stats strong, .hero-stats strong em { color: var(--white); font-size: 24px; }
+  .hero-stats span { margin: 0; color: #CFE0CE; font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+  /* The two slips */
+  .swap-illo { height: 470px; max-width: 460px; }
+  .illo-label { display: none; }            /* each slip carries its own Example tag */
+  .swap-card { display: flex; flex-direction: column; width: 292px; max-width: none; padding: 20px 22px 18px; border: 0; border-radius: 16px; background: var(--white); color: var(--deep); box-shadow: 0 22px 40px -14px rgba(0,22,10,.55); }
+  .swap-card.a { top: 6px; left: 0; transform: rotate(-4deg); }
+  .swap-card.b { bottom: 6px; right: 0; transform: rotate(3deg); background: var(--pink); color: #06381D; box-shadow: 0 22px 40px -14px rgba(0,22,10,.55); }
+  .swap-illo:hover .swap-card.a { transform: rotate(-4deg); }
+  .swap-illo:hover .swap-card.b { transform: rotate(3deg); }
+  .swap-card .card-name { font-family: 'Inter Tight', sans-serif; font-size: 15px; font-weight: 600; margin: 0 0 14px; padding-right: 72px; }
+  .swap-card .example-tag { top: 18px; right: 18px; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 6px; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 1px 7px; }
+  .swap-card .row { border-bottom: 0; opacity: 1; font-size: 15px; padding: 4px 0; gap: 12px; }
+  .swap-card .row:nth-of-type(2) { order: -1; display: block; padding: 0 0 14px; margin-bottom: 10px; border-bottom: 2px dashed rgba(7,82,41,.3); }
+  .swap-card .row:nth-of-type(2) span { display: none; }
+  .swap-card .row:nth-of-type(2) strong { font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'opsz' 40; font-size: 36px; font-weight: 700; line-height: 1.05; letter-spacing: -.02em; white-space: nowrap; }
+  .swap-card .card-name { order: -2; }
+  .swap-card .stamp { align-self: flex-start; margin-top: 12px; padding: 5px 12px; border: 0; border-radius: 999px; background: rgba(7,82,41,.1); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .swap-card.b .stamp { background: #06381D; color: #fff; }
+  .swap-arrow { top: 65%; left: calc(100% - 328px); width: 72px; height: 72px; background: var(--accent); color: #fff; border: 5px solid var(--deep); animation: none; }
+  .swap-arrow span { animation: none; display: grid; }
+  .swap-arrow svg { width: 32px; height: 32px; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The one bit of motion: the slips change places once, on load. */
+    .swap-card.a { animation: slip-a .9s cubic-bezier(.16,1,.3,1) both; }
+    .swap-card.b { animation: slip-b .9s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes slip-a { from { transform: translate(120px, 150px) rotate(5deg); } to { transform: rotate(-4deg); } }
+    @keyframes slip-b { from { transform: translate(-120px, -150px) rotate(-5deg); } to { transform: rotate(3deg); } }
+  }
+
+  /* Facts row (was a moving banner) */
+  .strip { background: var(--paper-warm); color: var(--ink); border: 0; padding: 20px 0; }
+  .strip-track { animation: none; justify-content: center; white-space: normal; font-family: inherit; font-style: normal; font-size: 16px; font-weight: 500; padding: 0 18px; }
+  .strip-track > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; }
+  .strip-track .fact { display: inline-flex; align-items: center; gap: 8px; }
+  .strip-track svg { width: 18px; height: 18px; color: var(--accent); flex: none; }
+  .live-now { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; font-size: 16px; color: var(--body); }
+  .live-now p { margin: 0; flex: 1 1 260px; }
+
+  /* Live board */
+  #board { padding-top: 80px; }
+  .board-tools { justify-content: flex-start; gap: 14px 24px; }
+  .board-tools select { min-height: 48px; border-color: var(--field); background: #fff; border-radius: 12px; padding: 10px 14px; }
+  .board-tools .sort-toggle { min-height: 44px; font-size: 16px; text-transform: none; letter-spacing: 0; }
+  .board-tools .sort-toggle input { width: 20px; height: 20px; }
+  .board-count { margin-left: auto; font-size: 15px; }
+  .board-grid { grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 16px; }
+  .bcard, .bcard.soon { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 0 6px; padding: 18px 18px 16px; background: #fff; border: 1px solid var(--hair); border-radius: 16px; box-shadow: var(--lift); }
+  .bcard:hover, .bcard.soon:hover { transform: none; box-shadow: var(--lift); border-color: var(--ink); }
+  .bcard .bcentre { order: 1; flex: 1 0 100%; font-size: 21px; font-weight: 700; line-height: 1.15; margin: 0; }
+  .bcard .bregion { order: 2; flex: 1 0 100%; font-size: 14px; letter-spacing: 0; text-transform: none; margin: 2px 0 12px; padding: 0; }
+  .bcard .bdate { order: 3; padding: 12px 0 0; border: 0; border-top: 2px dashed var(--hair); font-size: 18px; color: var(--accent); flex: 1 1 auto; }
+  .bcard .bdate span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bcard .bdate span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bcard .bdate + .bdate { flex: 0 0 auto; color: var(--ink); margin-left: -6px; padding-left: 6px; }
+  .bcard .bage { order: 4; flex: 1 0 100%; font-size: 14px; margin: 2px 0 12px; }
+  .bcard .bsoon, .bcard .bnew, .bcard .btag, .bcard .btesttype, .bcard .binstructor, .bcard .bmatching {
+    order: 5; position: static; margin: 0 0 6px; padding: 4px 10px; border: 0; border-radius: 7px;
+    font-size: 13px; line-height: 1.4; font-weight: 500; letter-spacing: 0; text-transform: none;
+    background: #EEF3EC; color: #35503F;
+  }
+  .bcard .bsoon { background: var(--accent); color: #fff; font-weight: 600; }
+  .bcard .bnew { background: var(--ink); color: #fff; font-weight: 600; }
+  .bcard .btag[title] { background: var(--pink-pale); color: #8E0B44; }
+  .bcard .bmatching { background: transparent; box-shadow: inset 0 0 0 1px var(--field); }
+  .bcard .brequest { order: 9; flex: 1 0 100%; align-self: flex-end; margin: 10px 0 0; min-height: 46px; padding: 12px; border-radius: 999px; font-size: 15.5px; }
+  .bcard .brequest:hover { background: var(--deep); }
+  @supports selector(:has(a)) {             /* line the buttons up along each row of cards */
+    .bcard:has(.brequest) { padding-bottom: 78px; }
+    .bcard:has(.brequest) .brequest { position: absolute; left: 18px; right: 18px; bottom: 16px; width: auto; margin: 0; }
+  }
+  .board-more { font-size: 16px; }
+  .board-share { margin-top: 40px; }
+  .share-row a, .share-row button { min-height: 44px; font-size: 15px; padding: 10px 18px; }
+  .board-share .share-row small { color: var(--muted); opacity: 1; }
+  .board-foot { color: var(--body); }
+  .enquiry-panel { border: 1px solid var(--hair); box-shadow: var(--lift); }
+  .enquiry-panel h3 { font-size: 24px; font-weight: 700; }
+  .centre-alert h3 { font-size: 22px; font-weight: 700; margin-bottom: 10px; line-height: 1.2; }
+
+  /* How it works: three stops along one road */
+  .steps { position: relative; gap: 48px; }
+  .steps::before { content: ''; position: absolute; left: 0; right: 0; top: 47px; height: 4px; background: repeating-linear-gradient(90deg, var(--ink) 0 26px, transparent 26px 46px); opacity: .35; }
+  .step, .step:hover { position: relative; background: none; border: 0; border-radius: 0; padding: 0; transform: none; box-shadow: none; }
+  .step-art { width: 98px; height: 98px; border-radius: 24px; background: var(--deep); color: var(--white); display: grid; place-items: center; margin-bottom: 26px; box-shadow: 0 0 0 14px var(--paper); }
+  .step:nth-child(2) .step-art { background: var(--accent); }
+  .step-art svg { width: 58px; height: 58px; }
+  .step h3 { font-size: 26px; font-weight: 700; margin-bottom: 10px; }
+  .step h3 .step-num { display: inline; font: inherit; color: var(--accent); margin: 0 .28em 0 0; }
+  .step p { font-size: 17px; color: var(--body); max-width: 40ch; }
+  .disclaimer { border-left: 0; background: var(--paper-warm); font-size: 16px; color: var(--body); max-width: none; margin-bottom: 0; }
+
+  /* Promise */
+  .promise { background: var(--deep); border-radius: 28px; padding: 72px 64px; }
+  .promise h2 { font-weight: 700; font-size: clamp(34px, 4.4vw, 56px); }
+  .promise h2 em { font-style: normal; font-weight: inherit; color: var(--pink); display: block; }
+  .promise p { opacity: 1; color: #E3EEDF; font-size: 18px; }
+  .promise-list .check { background: var(--pink); color: #06381D; width: 28px; height: 28px; }
+  .promise-list .check svg { width: 17px; height: 17px; }
+  .promise-list strong { font-family: inherit; font-size: 18px; }
+  .promise-list span { opacity: 1; color: #CFE0CE; font-size: 16px; }
+
+  /* Listing form */
+  #swap { background: var(--paper-warm); padding: 88px 0 96px !important; }
+  .waitmath { background: none; color: var(--ink); border: 0; border-radius: 0; box-shadow: none; padding: 0 0 48px; margin-bottom: 56px; border-bottom: 2px dashed rgba(7,82,41,.28); gap: 24px 48px; }
+  .waitmath h3 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; }
+  .waitmath h3 em { font-style: normal; font-weight: inherit; color: var(--accent); }
+  .waitmath p { font-size: 17px; opacity: 1; color: var(--body); max-width: 68ch; }
+  .waitmath .btn-primary { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+  .waitmath .btn-primary:hover { background: var(--ink); color: #fff; }
+  .safe { font-size: 16px; line-height: 1.5; color: var(--body); }
+  .safe-title { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; color: var(--ink); margin-bottom: 14px; }
+  .safe-title svg { width: 24px; height: 24px; }
+  .safe p { display: grid; grid-template-columns: 20px 1fr; gap: 10px; margin: 0 0 12px; }
+  .safe p svg { width: 20px; height: 20px; margin-top: 2px; color: var(--ink); }
+  .form-wrap { background: #fff; border: 0; border-radius: 24px; padding: 44px; max-width: none; margin: 0; box-shadow: var(--lift); }
+  #swap .form-success { max-width: none; background: var(--deep); box-shadow: none; }
+  .form-grid { gap: 22px 20px; }
+  .form-step-head { align-items: center; padding-top: 34px; margin-top: 14px; border-top: 2px dashed var(--hair); }
+  .form-step-num { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--ink); white-space: normal; font-variation-settings: 'opsz' 40; line-height: 1.15; }
+  .form-step-num strong { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; margin: 0; font-family: 'Inter Tight', sans-serif; font-size: 17px; font-weight: 600; letter-spacing: 0; }
+  #swap label, #board label, .centre-alert label, label.label-sentence { font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.35; }
+  #swap .consent-label { font-weight: 500; }
+  .form-wrap input:not([type=checkbox]), .form-wrap select, .form-wrap textarea,
+  .enquiry-panel .field input, .enquiry-panel .field textarea, .centre-alert select, .centre-alert input {
+    min-height: 54px; padding: 13px 14px; font-size: 17px; background: #fff; border: 1.5px solid var(--field); border-radius: 12px; color: #14241B;
+  }
+  .form-wrap select:disabled { background: #F2F3EE; color: #5A675F; opacity: 1; border-color: #B9C5BC; }
+  .form-wrap ::placeholder, .enquiry-panel ::placeholder { color: #66756C; opacity: 1; }
+  .form-wrap input:focus, .form-wrap select:focus, .form-wrap textarea:focus, .enquiry-panel .field input:focus, .enquiry-panel .field textarea:focus {
+    border-color: var(--ink); box-shadow: 0 0 0 3px rgba(10,107,54,.22);
+  }
+  .form-wrap .field.has-error input, .form-wrap .field.has-error select { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(195,19,95,.16); }
+  .field-hint, .field-error, .field-typo { font-size: 14px !important; color: #4C5B52 !important; }
+  .field-error { color: var(--accent) !important; }
+  .field-hint a, .form-submit small a { color: var(--ink); text-decoration: underline; }
+  .consent-box { background: #F1F5EE; padding: 0; }
+  .consent-label { padding: 15px 16px; font-size: 16px; }
+  .consent-label input { width: 22px; height: 22px; margin-top: 0; accent-color: var(--ink); }
+  .form-submit { display: block; margin-top: 30px; }
+  .form-submit .btn { width: 100%; min-height: 60px; font-size: 19px; }
+  .form-submit small { display: block; margin-top: 14px; font-size: 14px; line-height: 1.5; }
+  .move-chip { border: 0; background: #F1F5EE; color: var(--body); cursor: default; }
+  .move-chip .miles { opacity: 1; color: var(--muted); font-size: 13px; }
+  .moves-note { font-size: 14px; }
+  @media (min-width: 961px) {
+    .list-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 40px 64px; align-items: start; }
+    .list-side { position: sticky; top: 104px; }
+    .list-side .section-title { font-size: clamp(36px, 3.6vw, 48px); }
+    .faq-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 64px; align-items: start; }
+    .faq-layout .section-head { position: sticky; top: 104px; }
+  }
+
+  /* Questions */
+  #faq { padding-top: 96px !important; }
+  .faq-list { max-width: none; margin: 0; }
+  details { border-top: 1px solid var(--hair); padding: 0; }
+  details:last-of-type { border-bottom: 1px solid var(--hair); }
+  summary { font-family: inherit; font-size: 19px; font-weight: 600; letter-spacing: 0; padding: 18px 0; min-height: 60px; }
+  summary:hover { color: var(--accent); }
+  details p { margin: 0; padding: 0 40px 22px 0; font-size: 17px; color: var(--body); }
+  details p a { text-decoration: underline; }
+
+  /* Guides */
+  .guide-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0 0 32px; }
+  .guide-list a { display: grid; grid-template-columns: 1fr 22px; gap: 3px 16px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--hair); }
+  .guide-list b { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  .guide-list span { grid-column: 1; font-size: 16px; color: var(--muted); }
+  .guide-list svg { grid-column: 2; grid-row: 1 / 3; width: 22px; height: 22px; color: var(--accent); transition: transform .2s ease; }
+  .guide-list a:hover svg { transform: translateX(4px); }
+  .guide-list a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+  .guide-list a.lead { order: -1; align-content: end; min-height: 200px; padding: 28px; border: 0; border-radius: 20px; background: var(--deep); color: var(--white); margin-bottom: 12px; }
+  .guide-list a.lead b { font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'opsz' 40; font-size: 28px; font-weight: 700; line-height: 1.12; letter-spacing: -.015em; text-wrap: balance; }
+  .guide-list a.lead span { color: #DCE9DA; margin-top: 4px; }
+  .guide-list a.lead svg { color: var(--pink); }
+  .guide-list a.lead.later { background: var(--pink); color: #06381D; }
+  .guide-list a.lead.later span { color: #17402A; }
+  .guide-list a.lead.later svg { color: #06381D; }
+  .guide-list a:focus-visible, .centre-list a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* Popular centres */
+  .centre-list { list-style: none; padding: 0; margin: 0 0 32px; columns: 3 280px; column-gap: 32px; }
+  .centre-list li { break-inside: avoid; border-bottom: 1px solid var(--hair); }
+  .centre-list a { display: block; padding: 11px 0; font-size: 16px; line-height: 1.35; }
+  .centre-list a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Footer */
+  footer { background: var(--deep); color: var(--paper); border: 0; margin-top: 0; padding: 72px 0 40px; }
+  footer .brand { flex-direction: row; }
+  footer .logo-img { mix-blend-mode: normal; box-sizing: content-box; height: 34px; padding: 7px 12px; background: #F5F0EA; border-radius: 10px; }
+  footer .brand .brand-tag { display: none; }
+  .foot-brand p { font-style: normal; font-weight: 500; font-size: 21px; font-variation-settings: 'opsz' 40; }
+  .foot-grid { grid-template-columns: 1.5fr 2fr 1fr 1.3fr; }
+  .foot-col h3 { color: var(--pink); font-size: 16px; letter-spacing: 0; text-transform: none; margin-bottom: 10px; }
+  .foot-col a { opacity: 1; margin: 0; padding: 7px 0; font-size: 15px; color: #E3EEDF; break-inside: avoid; }
+  .foot-col a:hover { color: #fff; text-decoration: underline; }
+  .foot-col:nth-child(2) { columns: 2; column-gap: 28px; }
+  .foot-col:nth-child(2) h3 { column-span: all; }
+  .foot-bottom { color: #CFE0CE; font-size: 14px; border-top: 1px solid rgba(255,255,255,.2); }
+  footer a:focus-visible { outline: 2px solid var(--pink); }
+
+  /* Floating pieces */
+  .sticky-cta { background: var(--deep); }
+  .sticky-cta .btn { background: var(--pink); color: #06381D; font-size: 16px; padding: 12px 18px; }
+  .sticky-cta .s-txt { font-size: 13px; }
+  .sticky-cta .s-txt strong { font-size: 13.5px; }
+  .sticky-cta .s-txt em { color: var(--pink); }
+  .toast { left: auto; right: 20px; background: #fff; border: 0; box-shadow: 0 2px 4px rgba(7,50,26,.08), 0 16px 36px -10px rgba(7,50,26,.35); }
+  .consent { background: #06381D; }
+  .consent .btn { padding: 10px 18px; min-height: 44px; font-size: 14px; }
+  .consent .btn-primary, .consent .btn-ghost { background: var(--paper); color: #06381D; border: 0; }  /* equal weight for both choices */
+  .consent .btn-primary:hover, .consent .btn-ghost:hover { background: #fff; color: #06381D; }
+
+  nav.links a { white-space: nowrap; }
+  @media (min-width: 721px) and (max-width: 1000px) { .brand-tag { display: none; } nav.links { gap: 22px; } }
+  @media (max-width: 1199px) { .hero-lane { display: none; } }
+  @media (max-width: 960px) {
+    .hero { padding: 48px 0 56px; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+    .list-side { margin-bottom: 28px; }
+    .promise { padding: 48px 36px; }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+    .foot-brand, .foot-col:nth-child(2) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 860px) {
+    .steps { gap: 36px; }
+    .steps::before { left: 34px; right: auto; top: 10px; bottom: 40px; width: 4px; height: auto; background: repeating-linear-gradient(180deg, var(--ink) 0 22px, transparent 22px 38px); }
+    .step { display: grid; grid-template-columns: 72px 1fr; gap: 0 22px; }
+    .step-art { grid-row: 1 / 3; width: 72px; height: 72px; border-radius: 18px; margin: 0; box-shadow: 0 0 0 10px var(--paper); }
+    .step-art svg { width: 44px; height: 44px; }
+    .step h3 { margin: 6px 0; }
+  }
+  @media (max-width: 720px) {
+    .guide-list { grid-template-columns: minmax(0, 1fr); }
+    .guide-list a.lead { min-height: 0; padding: 24px 22px; }
+    .guide-list a.lead b { font-size: 24px; }
+  }
+  @media (max-width: 600px) {
+    section.block { padding: 60px 0; }
+    .section-head { margin-bottom: 26px; }
+    .section-title { font-size: 33px; }
+    header.nav { padding: 9px 0; }
+    nav.links .btn { padding: 10px 16px; min-height: 44px; font-size: 15px; }
+    .hero { padding: 30px 0 44px; }
+    h1.headline { font-size: clamp(42px, 12.4vw, 54px); line-height: 1; margin-bottom: 16px; }
+    .lede { font-size: 18px; line-height: 1.45; margin-bottom: 22px; }
+    .cta-row { gap: 4px; }
+    .cta-row .btn { width: 100%; }
+    .trust { margin-top: 10px; gap: 8px; flex-direction: column; }
+    .soonest { margin-top: 20px; width: 100%; justify-content: flex-start; }
+    .soonest .arrow { margin-left: auto; }
+    .hero-stats { gap: 8px 22px; margin-top: 18px; }
+
+    /* slips stay a pair, overlapped, instead of a tall stack */
+    .swap-illo { position: relative; display: block; height: 312px; max-width: 360px; margin: 0 auto; }
+    .swap-card { position: absolute; width: 224px; max-width: none; padding: 14px 16px; }
+    .swap-card, .swap-card.b { box-shadow: 0 16px 30px -12px rgba(0,22,10,.6); }
+    .swap-card.a { transform: rotate(-3deg) !important; left: 0; top: 0; }
+    .swap-card.b { transform: rotate(3deg) !important; right: 0; bottom: 0; }
+    .swap-card .card-name { font-size: 14px; margin-bottom: 8px; padding-right: 0; }
+    .swap-card .example-tag { top: auto; bottom: 14px; right: 14px; }
+    .swap-card .row { font-size: 14px; padding: 2px 0; }
+    .swap-card .row:nth-of-type(2) { padding-bottom: 8px; margin-bottom: 6px; }
+    .swap-card .row:nth-of-type(2) strong { font-size: 28px; }
+    .swap-card .stamp { margin-top: 8px; font-size: 13px; padding: 3px 10px; }
+    .swap-arrow { position: absolute; top: 79%; left: calc(100% - 250px); transform: translate(-50%, -50%); width: 54px; height: 54px; margin: 0; border-width: 4px; box-shadow: none; }
+    .swap-arrow span { transform: none; }
+    .swap-arrow svg { width: 24px; height: 24px; }
+
+    .strip { padding: 18px 0; }
+    .strip-track { font-size: 15px; }
+    .strip-track { justify-content: flex-start; }
+    .strip-track > span { gap: 8px 20px; justify-content: flex-start; }
+    .live-now .btn { width: 100%; }
+    #board { padding-top: 48px; }
+    .board-count { margin-left: 0; flex: 1 0 100%; }
+    .board-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .bcard, .bcard.soon { padding: 16px; }
+    .bcard:has(.brequest) { padding-bottom: 78px; }
+    .bcard:has(.brequest) .brequest { left: 16px; right: 16px; }
+    .bcard .bregion { margin-bottom: 10px; }
+    .bcard .bdate { padding-top: 10px; }
+    .bcard .bage { margin-bottom: 10px; }
+    .bcard .btag { padding: 4px 10px; font-size: 13px; letter-spacing: 0; }
+    .bcard .brequest { margin-top: 6px; min-height: 48px; font-size: 16px; border-radius: 999px; }
+    .promise { padding: 40px 24px; border-radius: 22px; }
+    .promise p { font-size: 17px; }
+    #swap { padding: 56px 0 64px !important; }
+    .waitmath { padding: 0 0 32px; margin-bottom: 36px; }
+    .form-wrap { padding: 26px 18px 24px; border-radius: 20px; margin: 0 -6px; }
+    .form-grid { gap: 20px; }
+    .form-step-head { padding-top: 28px; margin-top: 8px; }
+    #faq { padding-top: 60px !important; }
+    summary { font-size: 18px; }
+    details p { padding-right: 0; }
+    .centre-list a { padding: 12px 0; }
+    footer { padding: 48px 0 96px; }
+    .foot-grid { grid-template-columns: 1fr 1fr; gap: 32px 20px; }
+    .foot-col a { padding: 10px 0; }
+    .consent { max-height: 34dvh; }
+    .consent-inner { gap: 10px; }
+    .consent p { flex: 1 1 100%; font-size: 13px; line-height: 1.4; }
+    .consent-btns { width: 100%; }
+    .consent-btns .btn { flex: 1; font-size: 15px; }
+    body.consent-overlaps-hero .hero { padding: 22px 0 40px; }
+    body.consent-overlaps-hero header.nav { padding: 7px 0; }
+  }
 </style>
 </head>
 <body>
@@ -1449,9 +1828,9 @@
 
 <!-- HERO -->
 <section class="hero" id="top">
+  <svg class="hero-lane" viewBox="0 0 1440 700" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true"><path d="M1500 40C1200 60 1350 340 1100 420S850 590 900 760" stroke="#0A6B36" stroke-width="170"/><path d="M1500 40C1200 60 1350 340 1100 420S850 590 900 760" stroke="#FFFDF9" stroke-opacity=".5" stroke-width="7" stroke-dasharray="44 34"/></svg>
   <div class="wrap hero-grid">
     <div class="reveal">
-      <div class="eyebrow"><span class="dot"></span> Free for UK learner drivers</div>
       <h1 class="headline">
         Don't <span class="strike">wait</span> <em>months</em> for your driving test.
       </h1>
@@ -1459,10 +1838,13 @@
         Swap your driving test date with another learner who wants yours. Free, anonymous, and human — no bots, no fees, no cancellation roulette.
       </p>
       <div class="cta-row">
-        <a href="#swap-form" class="btn btn-primary">List my test <span aria-hidden="true">→</span></a>
+        <a href="#swap-form" class="btn btn-primary">List my test <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
         <a href="#how" class="btn btn-ghost">How does it work?</a>
       </div>
-      <p class="cta-note" style="margin-top:18px;">No account required. Takes about 90 seconds.</p>
+      <div class="trust">
+        <div class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Free for UK learner drivers</div>
+        <p class="cta-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> No account required. Takes about 90 seconds.</p>
+      </div>
       <a class="soonest" id="soonest" href="#board" hidden>
         <span class="flash" aria-hidden="true"></span>
         <span>Earliest test on the board: <strong id="soonest-date"></strong> <span id="soonest-where"></span></span>
@@ -1485,7 +1867,7 @@
         <div class="row"><span>Wants</span><strong>Anything sooner</strong></div>
         <span class="stamp">Listed today</span>
       </div>
-      <div class="swap-arrow" aria-hidden="true"><span>⇄</span></div>
+      <div class="swap-arrow" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h15M14.5 4L19 8.5 14.5 13M20 15.5H5M9.5 11L5 15.5 9.5 20"/></svg></span></div>
       <div class="swap-card b">
         <span class="example-tag">Example</span>
         <p class="card-name">James · Manchester</p>
@@ -1500,10 +1882,10 @@
 
 <!-- LIVE RIGHT NOW STRIP — one small client-side board fetch (cached 5 min in
      sessionStorage), honest labelling, links through to /test-availability.html -->
-<section class="wrap" id="live-now-strip" hidden style="padding:14px 16px; margin:0 auto 8px; max-width:1080px;">
-  <div style="background:#fff; border:1px solid var(--line,rgba(10,107,54,.18)); border-radius:14px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
-    <p id="live-now-text" style="margin:0; font-size:14.5px; color:#14241b;">Loading live availability…</p>
-    <a href="/test-availability.html" class="btn btn-ghost" style="padding:8px 16px; font-size:13.5px;">See live availability →</a>
+<section class="wrap" id="live-now-strip" hidden style="padding-top:18px; padding-bottom:18px;">
+  <div class="live-now">
+    <p id="live-now-text">Loading live availability…</p>
+    <a href="/test-availability.html" class="btn btn-ghost">See live availability →</a>
   </div>
 </section>
 <script>
@@ -1581,8 +1963,7 @@
 <!-- MARQUEE -->
 <div class="strip">
   <div class="strip-track">
-    <span>Free swap matching <span class="bullet">●</span> No middlemen <span class="bullet">●</span> Anonymous &amp; private <span class="bullet">●</span> All UK test centres <span class="bullet">●</span> Real learners only <span class="bullet">●</span></span>
-    <span>Free swap matching <span class="bullet">●</span> No middlemen <span class="bullet">●</span> Anonymous &amp; private <span class="bullet">●</span> All UK test centres <span class="bullet">●</span> Real learners only <span class="bullet">●</span></span>
+    <span><span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Free swap matching</span><span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No middlemen</span><span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Anonymous &amp; private</span><span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>All UK test centres</span><span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Real learners only</span></span>
   </div>
 </div>
 
@@ -1590,7 +1971,6 @@
 <section class="block" id="board" style="padding-bottom: 0;">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="section-num"><strong>00</strong> Live board</div>
       <h2 class="section-title">Tests <em>available</em> to swap right now.</h2>
     </div>
     <div class="board-tools reveal">
@@ -1660,23 +2040,22 @@
 <section class="block" id="how">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="section-num"><strong>01</strong> The process</div>
       <h2 class="section-title">Three steps. <em>That's it.</em></h2>
     </div>
     <div class="steps">
       <div class="step reveal">
-        <div class="step-num">i.</div>
-        <h3>List your test</h3>
+        <div class="step-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="9" width="32" height="31" rx="5"/><path d="M8 18.5h32M16 5v8M32 5v8M17 29.5l5 5 9.5-9.5"/></svg></div>
+        <h3><span class="step-num">1.</span>List your test</h3>
         <p>Tell us your test centre, your current date, and what you're looking for. Takes under two minutes — no sign-up.</p>
       </div>
       <div class="step reveal">
-        <div class="step-num">ii.</div>
-        <h3>We find a match</h3>
+        <div class="step-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="19" height="19" rx="4"/><rect x="24" y="23" width="19" height="19" rx="4"/><path d="M31 9.5h3a5 5 0 0 1 5 5v2.5M35.500 13.500l3.500 3.500 3.500-3.500M17 38.500h-3a5 5 0 0 1-5-5V31M5.500 34.500L9 31l3.500 3.500"/></svg></div>
+        <h3><span class="step-num">2.</span>We find a match</h3>
         <p>When another learner posts a test that fits what you want, and yours fits what they want, we connect you both automatically. Or browse the board above and request a specific listing directly — the other learner decides whether to accept.</p>
       </div>
       <div class="step reveal">
-        <div class="step-num">iii.</div>
-        <h3>Swap on DVSA</h3>
+        <div class="step-art"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.500 7.500l4 9.500-5 4c2 4.500 6 8.500 10.500 10.500l4-5 9.500 4v7c0 2-1.500 3.500-3.500 3.500C20.500 41 7 27.500 7 11c0-2 1.500-3.500 3.500-3.500z"/><path d="M29 7.500a11.500 11.500 0 0 1 11.500 11.500M29 14.500a4.500 4.500 0 0 1 4.500 4.500"/></svg></div>
+        <h3><span class="step-num">3.</span>Swap on DVSA</h3>
         <p>You both phone DVSA on 0300 200 1122 to make the swap. We walk you through it.</p>
       </div>
     </div>
@@ -1698,19 +2077,19 @@
         </div>
         <ul class="promise-list">
           <li>
-            <div class="check">✓</div>
+            <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
             <div><strong>No fee, before or after</strong><span>Free to list and swap. We never charge after your swap, unlike some others.</span></div>
           </li>
           <li>
-            <div class="check">✓</div>
+            <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
             <div><strong>Anonymous by default</strong><span>You only share details with your match — and only when both sides agree to swap.</span></div>
           </li>
           <li>
-            <div class="check">✓</div>
+            <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
             <div><strong>Real learners, no bots</strong><span>We're a peer-to-peer board, not a cancellation scraper. Every listing is a real person.</span></div>
           </li>
           <li>
-            <div class="check">✓</div>
+            <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
             <div><strong>Honest about what we do</strong><span>We help you find each other. The swap happens through DVSA, where it's meant to.</span></div>
           </li>
         </ul>
@@ -1729,8 +2108,9 @@
       </div>
       <a href="#swap-form" class="btn btn-primary">List my test free →</a>
     </div>
+    <div class="list-grid">
+    <div class="list-side">
     <div class="section-head reveal">
-      <div class="section-num"><strong>02</strong> List your test</div>
       <h2 class="section-title">Post your <em>swap</em> in 90 seconds.</h2>
     </div>
 
@@ -1738,20 +2118,22 @@
          elsewhere; tell learners plainly how TestNow rules it out. Backed by
          real controls: chat is buttons-only (backend v101), numbers/links are
          stripped (v100), swaps only complete via DVSA. -->
-    <div class="reveal" style="border:1.5px solid rgba(10,107,54,.25);border-left:5px solid var(--ink);background:#fff;border-radius:14px;padding:18px 20px;margin:0 0 22px;">
-      <div style="font-weight:700;color:var(--ink);font-size:17px;margin-bottom:6px;">🔒 Safe by design</div>
-      <p style="margin:0 0 6px;line-height:1.6;"><span aria-hidden="true" style="color:var(--ink);font-weight:700;">✓</span> Free for learners, with no fee after your swap either. We never ask for money.</p>
-      <p style="margin:0 0 6px;line-height:1.6;"><span aria-hidden="true" style="color:var(--ink);font-weight:700;">✓</span> Only your test details (region, centre, test type, date and time) appear on the board. Your name, email and phone are never shown.</p>
-      <p style="margin:0;line-height:1.6;"><span aria-hidden="true" style="color:var(--ink);font-weight:700;">✓</span> You do not need your booking reference to list. The swap is done by you phoning DVSA on 0300 200 1122.</p>
+    <div class="safe reveal">
+      <div class="safe-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg> Safe by design</div>
+      <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Free for learners, with no fee after your swap either. We never ask for money.</span></p>
+      <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Only your test details (region, centre, test type, date and time) appear on the board. Your name, email and phone are never shown.</span></p>
+      <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>You do not need your booking reference to list. The swap is done by you phoning DVSA on 0300 200 1122.</span></p>
     </div>
 
+    </div>
+    <div class="list-main">
     <form class="form-wrap reveal" id="swap-form" onsubmit="handleSubmit(event)">
       <div style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0;overflow:hidden;" aria-hidden="true">
         <label for="website">Leave this field blank</label>
         <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
       </div>
       <div class="form-grid">
-        <div class="form-step-head"><span class="form-step-num"><strong>01</strong>Your current test</span></div>
+        <div class="form-step-head"><span class="form-step-num"><strong>1</strong>Your current test</span></div>
         <div class="field">
           <label for="region">Your region</label>
           <select id="region" name="region" required>
@@ -1801,7 +2183,7 @@
           <p class="field-hint" style="margin:6px 0 0;font-size:13px;color:#555;">DVSA only swaps the same type of test, so we only match you with someone who has the same type as you.</p>
         </div>
 
-        <div class="form-step-head"><span class="form-step-num"><strong>02</strong>What you want instead</span></div>
+        <div class="form-step-head"><span class="form-step-num"><strong>2</strong>What you want instead</span></div>
         <div class="field">
           <label for="wanted-when">When you'd like instead</label>
           <select id="wanted-when" name="wanted-when" required>
@@ -1860,7 +2242,7 @@
           </label>
         </div>
 
-        <div class="form-step-head"><span class="form-step-num"><strong>03</strong>Where to send your match</span></div>
+        <div class="form-step-head"><span class="form-step-num"><strong>3</strong>Where to send your match</span></div>
         <div class="field">
           <label for="name">Name</label>
           <input id="name" name="name" type="text" required placeholder="e.g. Aisha" autocomplete="name">
@@ -1897,14 +2279,15 @@
       <div class="share-row" data-share="listed"><small>Know someone else waiting for a test? Every extra learner means more swaps for you.</small><a class="wa" data-share-wa href="#" target="_blank" rel="noopener">WhatsApp</a><button type="button" data-share-copy>Copy link</button><a data-share-fb href="#" target="_blank" rel="noopener">Facebook</a></div>
       <button type="button" class="again" id="list-another">List another test</button>
     </div>
+    </div>
+    </div>
   </div>
 </section>
 
 <!-- FAQ -->
 <section class="block" id="faq" style="padding-top: 0;">
-  <div class="wrap">
+  <div class="wrap faq-layout">
     <div class="section-head reveal">
-      <div class="section-num"><strong>03</strong> Common questions</div>
       <h2 class="section-title">The <em>boring</em> bits, answered.</h2>
     </div>
     <div class="faq-list reveal">
@@ -1955,17 +2338,16 @@
 <section class="block" id="guides" style="padding-top: 0;">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="section-num"><strong>04</strong> Helpful guides</div>
       <h2 class="section-title">Get an earlier test the <em>right</em> way.</h2>
     </div>
-    <div class="reveal" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:18px 0;">
-      <a href="guides/how-to-get-an-earlier-driving-test.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>How to get an earlier driving test</b><br><span style="font-size:13px; color:#58685F;">Every legit method — and the paid bots to avoid.</span></a>
-      <a href="guides/driving-test-cancellation-scams.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>Driving test cancellation scams</b><br><span style="font-size:13px; color:#58685F;">How they work, red flags, how to report one.</span></a>
-      <a href="guides/swap-driving-test-date.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>How to swap your test date</b><br><span style="font-size:13px; color:#58685F;">Step by step, from match to the DVSA phone call.</span></a>
-      <a href="guides/swap-for-a-later-driving-test.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>Not ready? Get a later test</b><br><span style="font-size:13px; color:#58685F;">Move it yourself, or swap with a learner who wants your date.</span></a>
-      <a href="guides/driving-test-waiting-times.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>Driving test waiting times</b><br><span style="font-size:13px; color:#58685F;">Why they vary, and where to check the official figures.</span></a>
-      <a href="guides/change-driving-test-centre.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>Changing your test centre</b><br><span style="font-size:13px; color:#58685F;">The three-nearest-centre rule, and how to pick well.</span></a>
-      <a href="guides/what-to-do-after-passing-your-driving-test.html" style="display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid rgba(10,107,54,.18); border-radius:14px; padding:16px 18px;"><b>Just passed? What next</b><br><span style="font-size:13px; color:#58685F;">Licence, insurance, and the first week sorted.</span></a>
+    <div class="guide-list reveal">
+      <a href="guides/how-to-get-an-earlier-driving-test.html" class="lead"><b>How to get an earlier driving test</b><span>Every legit method — and the paid bots to avoid.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+      <a href="guides/driving-test-cancellation-scams.html"><b>Driving test cancellation scams</b><span>How they work, red flags, how to report one.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+      <a href="guides/swap-driving-test-date.html"><b>How to swap your test date</b><span>Step by step, from match to the DVSA phone call.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+      <a href="guides/swap-for-a-later-driving-test.html" class="lead later"><b>Not ready? Get a later test</b><span>Move it yourself, or swap with a learner who wants your date.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+      <a href="guides/driving-test-waiting-times.html"><b>Driving test waiting times</b><span>Why they vary, and where to check the official figures.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+      <a href="guides/change-driving-test-centre.html"><b>Changing your test centre</b><span>The three-nearest-centre rule, and how to pick well.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+      <a href="guides/what-to-do-after-passing-your-driving-test.html"><b>Just passed? What next</b><span>Licence, insurance, and the first week sorted.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
     </div>
     <a href="guides/" class="btn btn-ghost">All guides →</a>
   </div>
@@ -1974,10 +2356,9 @@
 <section class="block" id="popular-centres" style="padding-top: 0;">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="section-num"><strong>05</strong> Popular test centres</div>
       <h2 class="section-title">Swaps at the <em>busiest</em> test centres.</h2>
     </div>
-    <ul class="reveal" style="list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 18px; margin:18px 0;">
+    <ul class="centre-list reveal">
       <li><a href="test-centres/birmingham-south-yardley.html">Birmingham (South Yardley) driving test swaps</a></li>
       <li><a href="test-centres/birmingham-kingstanding.html">Birmingham (Kingstanding) driving test swaps</a></li>
       <li><a href="test-centres/birmingham-garretts-green.html">Birmingham (Garretts Green) driving test swaps</a></li>
