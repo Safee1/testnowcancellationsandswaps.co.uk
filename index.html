@@ -1047,7 +1047,7 @@
        the unused .bsample style reserved) instead of costing a full row. */
     .board-grid { grid-template-columns: 1fr; gap: 12px; }
     .bcard { padding: 16px 18px 14px; border-radius: 14px; }
-    .bcard .bregion { font-size: 10.5px; margin-bottom: 3px; padding-right: 92px; }
+    .bcard .bregion { font-size: 10.5px; margin-bottom: 3px; padding-right: 104px; }
     .bcard .bcentre { font-size: 18px; margin-bottom: 8px; }
     .bcard .bdate { font-size: 13.5px; padding: 5px 0; }
     .bcard .btag { position: absolute; top: 13px; right: 14px; margin: 0; font-size: 10px; letter-spacing: .08em; padding: 4px 9px; }
@@ -2806,7 +2806,8 @@
         // v93 (2026-09-05): chip for listings already in an open chat (backend
         // v92 status field). Button stays — see .bmatching CSS comment.
         (r.status === 'matching' ? '<span class="bmatching" title="This learner is already talking to someone, but nothing is agreed yet — you can still ask">In a chat already</span>' : '') +
-        '<span class="btag">Swap ASAP</span>' +
+        // v199: later-date listings say so (backend board field wants = 'later'); everyone else keeps the old tag
+        (r.wants === 'later' ? '<span class="btag" title="This learner would like a later test than this one">Wants later</span>' : '<span class="btag">Swap ASAP</span>') +
         (r.id ? '<button type="button" class="brequest" data-id="' + esc(r.id) + '" data-centre="' + esc(r.centre) + '" data-region="' + esc(r.region) + '" data-date="' + esc(fmtDate(r.date)) + '" data-date-display="' + esc(r.dateLabel || fmtDateUK(r.date)) + '">Request this swap</button>' : '') +
       '</div>'
     ).join('');
