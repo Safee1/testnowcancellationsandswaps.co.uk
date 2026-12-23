@@ -1624,6 +1624,15 @@
     min-height: 54px; padding: 13px 14px; font-size: 17px; background: #fff; border: 1.5px solid var(--field); border-radius: 12px; color: #14241B;
   }
   .form-wrap select:disabled { background: #F2F3EE; color: #5A675F; opacity: 1; border-color: #B9C5BC; }
+  /* v200: the request panel's own-test fields (region, centre) */
+  .enquiry-panel .field select {
+    width: 100%; min-height: 54px; padding: 13px 14px; font-family: inherit; font-size: 17px; background: #fff;
+    border: 1.5px solid var(--field); border-radius: 12px; color: #14241B;
+  }
+  .enquiry-panel .field select + select { margin-top: 8px; }
+  .enquiry-panel .field select:disabled { background: #F2F3EE; color: #5A675F; opacity: 1; border-color: #B9C5BC; }
+  .enquiry-panel .field select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(10,107,54,.22); }
+  .enquiry-panel .field .enq-hint { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
   .form-wrap ::placeholder, .enquiry-panel ::placeholder { color: #66756C; opacity: 1; }
   .form-wrap input:focus, .form-wrap select:focus, .form-wrap textarea:focus, .enquiry-panel .field input:focus, .enquiry-panel .field textarea:focus {
     border-color: var(--ink); box-shadow: 0 0 0 3px rgba(10,107,54,.22);
@@ -1991,7 +2000,7 @@
       <button type="button" class="enquiry-close" id="enquiry-close" aria-label="Cancel">✕</button>
       <p class="enquiry-target" id="enquiry-target"></p>
       <h3>Request this swap</h3>
-      <p class="enquiry-sub">We'll email the other learner — nothing happens until they accept. Your details stay private until then.</p>
+      <p class="enquiry-sub">We'll email the other learner your name, test centre and date so they can decide. Nothing happens until they accept, and your phone number and email stay private.</p>
       <div style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0;overflow:hidden;" aria-hidden="true">
         <label for="enq-website">Leave this field blank</label>
         <input id="enq-website" name="website" type="text" tabindex="-1" autocomplete="off">
@@ -2008,6 +2017,16 @@
       <div class="field">
         <label for="enq-phone">Phone number</label>
         <input id="enq-phone" type="tel" required placeholder="07xxx xxxxxx" inputmode="tel" autocomplete="tel">
+      </div>
+      <div class="field">
+        <label for="enq-region">Your own test centre</label>
+        <select id="enq-region" aria-label="Your region"><option value="">Choose your region…</option></select>
+        <select id="enq-centre" aria-label="Your own test centre" disabled><option value="">Pick a region first</option></select>
+      </div>
+      <div class="field">
+        <label for="enq-date">Your own test date</label>
+        <input id="enq-date" type="date">
+        <p class="enq-hint">The test you have now, so the other learner can see what they would be swapping into.</p>
       </div>
       <div class="field">
         <label for="enq-message">Message (optional)</label>
@@ -2908,6 +2927,7 @@
         if (d.result !== 'success' || !Array.isArray(d.centres)) throw new Error('bad data');
         CENTRES = d.centres;
         buildRegionIndex();
+        try { enqPrepareOwnTest(); } catch (eEnq200) {} // v200: the request panel's own-test selects
         renderBoardAlert((document.getElementById('board-filter') || {}).value || '');
         fillRegionSelect(regionSel, 'Choose your region…');
         // v101 (2026-09-19): /test-centres/<centre>.html links here as
@@ -3201,12 +3221,52 @@
   const enquiryError = document.getElementById('enquiry-error');
   const enquirySubmitBtn = document.getElementById('enquiry-submit');
   let ENQUIRY_LISTING_ID = '';
+  // v200: the requester's own test (centre + date) travels with the request.
+  const enqRegion = document.getElementById('enq-region');
+  const enqCentre = document.getElementById('enq-centre');
+  const enqDate = document.getElementById('enq-date');
+  function enqTodayStr() {
+    const n = new Date();
+    return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+  }
+  function enqCentresReady() { return !!(byRegion && Object.keys(byRegion).length); }
+  // Fills the two selects the first time the centre list is there, and suggests a region: whatever the
+  // visitor already put in the main form, else the listing's own region (swaps are between nearby centres).
+  let enqLastRegion = '';
+  function enqMaxStr() { // two years ahead, the same limit the backend uses
+    const n = new Date(); n.setDate(n.getDate() + 730);
+    return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+  }
+  // Called when the panel opens AND when the centre list arrives (it can arrive after the panel is open).
+  function enqPrepareOwnTest(listingRegion) {
+    try {
+      if (typeof listingRegion === 'string') enqLastRegion = listingRegion; else listingRegion = enqLastRegion;
+      enqDate.min = enqTodayStr();
+      enqDate.max = enqMaxStr();
+      // centre list failed to load: the two selects cannot be used, so they are hidden and only the date is asked for
+      if (typeof CENTRES_DEGRADED !== 'undefined' && CENTRES_DEGRADED && !enqCentresReady()) { enqRegion.parentNode.style.display = 'none'; return; }
+      if (!enqCentresReady()) return;
+      if (enqRegion.options.length <= 1) fillRegionSelect(enqRegion, 'Choose your region…');
+      if (enqRegion.value) return; // already chosen on an earlier open: leave it alone
+      const mainRegion = (document.getElementById('region') || {}).value || '';
+      const mainCentre = (document.getElementById('centre') || {}).value || '';
+      const mainDate = (document.getElementById('date') || {}).value || '';
+      const guess = byRegion[mainRegion] ? mainRegion : (byRegion[listingRegion] ? listingRegion : '');
+      if (!guess) return;
+      enqRegion.value = guess;
+      fillCentreSelect(enqCentre, guess, 'Pick a region first');
+      if (guess === mainRegion && mainCentre && byRegion[guess].some(function (c) { return c.centre === mainCentre; })) enqCentre.value = mainCentre;
+      if (!enqDate.value && mainDate && mainDate >= enqTodayStr()) enqDate.value = mainDate;
+    } catch (e) {}
+  }
+  enqRegion.addEventListener('change', function () { fillCentreSelect(enqCentre, enqRegion.value, 'Pick a region first'); });
 
   function openEnquiryPanel(btn) {
     ENQUIRY_LISTING_ID = btn.dataset.id || '';
     if (!ENQUIRY_LISTING_ID) return;
     enquiryTarget.textContent = [btn.dataset.centre, btn.dataset.region].filter(Boolean).join(', ') + (btn.dataset.dateDisplay ? ' — ' + btn.dataset.dateDisplay : (btn.dataset.date ? ' — ' + btn.dataset.date : ''));
     enquiryError.hidden = true;
+    enqPrepareOwnTest(btn.dataset.region || '');
     enquirySent.style.display = 'none';
     enquiryPanel.style.display = 'block';
     enquiryPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3235,6 +3295,35 @@
       enquiryError.hidden = false;
       return;
     }
+    // v200: their own test. The centre is only insisted on when the centre list loaded (it normally has).
+    enqPrepareOwnTest(); // the centre list may have arrived after the panel was opened
+    const enqCanPickCentre = enqRegion.options.length > 1 && enqRegion.parentNode.style.display !== 'none';
+    const myCentre = enqCentre.value || '';
+    const myRegion = enqRegion.value || '';
+    const myDate = enqDate.value || '';
+    if ((enqCanPickCentre && !myCentre) || !myDate) {
+      enquiryError.textContent = enqCanPickCentre
+        ? 'Please add your own test centre and date, so the other learner can decide.'
+        : 'Please add your own test date, so the other learner can decide.';
+      enquiryError.hidden = false;
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(myDate)) {
+      enquiryError.textContent = 'Please enter your test date as YYYY-MM-DD, for example 2027-03-12.';
+      enquiryError.hidden = false;
+      return;
+    }
+    if (myDate < enqTodayStr()) {
+      enquiryError.textContent = 'That test date has already passed. Enter the date of the test you have now.';
+      enquiryError.hidden = false;
+      return;
+    }
+    if (myDate > enqMaxStr()) {
+      enquiryError.textContent = 'That test date is more than two years away. Please check the year.';
+      enquiryError.hidden = false;
+      return;
+    }
+    enquiryError.hidden = true;
     enquirySubmitBtn.disabled = true;
     enquirySubmitBtn.textContent = 'Sending…';
     // No mode:'no-cors' — same fix applied to the main listing form and for
@@ -3246,6 +3335,7 @@
       body: JSON.stringify({
         action: 'enquire', listingId: ENQUIRY_LISTING_ID,
         name: name, email: email, phone: phone, message: message,
+        myCentre: myCentre, myRegion: myRegion, myDate: myDate,
         website: honeypot, formLoadedAt: PAGE_LOADED_AT, source: TN_SOURCE || ''
       })
     }).then(function (r) { return r.json(); })
@@ -3258,6 +3348,7 @@
       document.getElementById('enq-email').value = '';
       document.getElementById('enq-phone').value = '';
       document.getElementById('enq-message').value = '';
+      // v200: the own-test fields are kept, so asking about a second listing does not mean typing them again
     }).catch(function (err) {
       enquiryError.textContent = (err && err.message && err.message !== 'Unknown error') ? err.message : 'Something went wrong sending your request — please try again.';
       enquiryError.hidden = false;

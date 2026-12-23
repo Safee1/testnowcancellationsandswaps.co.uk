@@ -112,11 +112,12 @@
     );
   }
 
-  function renderConfirm(centre, message) {
+  function renderConfirm(centre, message, theirTest) {
     var isAccept = DECISION === 'accept';
     render(
       '<h1>' + (isAccept ? 'Accept this swap request?' : 'Decline this swap request?') + '</h1>' +
       (centre ? '<p class="detail">' + esc(centre) + '</p>' : '') +
+      (theirTest ? '<p class="detail">Their test: ' + esc(theirTest) + '</p>' : '') +
       (message ? '<p class="message">“' + esc(message) + '”</p>' : '') +
       '<p>' + (isAccept
         ? 'Nothing has happened yet — you\'re just confirming. If you accept, we\'ll open a private chat between you both and share the next steps. Your contact details stay private until then, exactly as always.'
@@ -175,7 +176,7 @@
       .then(function (json) {
         if (json.result !== 'success' || !json.valid) return renderInvalid();
         if (json.status !== 'pending') return renderAlreadyDecided(json.status);
-        renderConfirm(json.centre, json.message);
+        renderConfirm(json.centre, json.message, json.theirTest);
       })
       .catch(function () { renderError('Could not reach TestNow — check your connection and try again.'); });
   }
