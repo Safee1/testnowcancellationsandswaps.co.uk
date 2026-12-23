@@ -27,40 +27,76 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#0A6B36; --ink-soft:#037434; --paper:#F5F0E6; --paper-warm:#EBE3D2; --accent:#C3135F; --muted:#58685F; --line:rgba(10,107,54,.18); }
+  :root { --ink:#0A6B36; --ink-soft:#037434; --deep:#075229; --paper:#F5F0E6; --paper-warm:#EBE3D2; --accent:#C3135F; --pink:#FFB0D2; --muted:#58685F; --body:#24372C; --line:rgba(7,82,41,.18); --field:#6E8A7A; --lift:0 1px 2px rgba(7,50,26,.06),0 10px 28px -14px rgba(7,50,26,.2); }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:'Inter Tight',system-ui,sans-serif; background:var(--paper); color:#14241b; line-height:1.6; font-size:16px; }
-  a { color:var(--ink); }
-  .wrap { max-width:760px; margin:0 auto; padding:0 16px; }
-  header.top { background:var(--ink); color:#fff; padding:14px 0; }
+  body { font-family:'Inter Tight',system-ui,sans-serif; background:var(--paper); color:var(--body); line-height:1.6; font-size:17px; -webkit-font-smoothing:antialiased; overflow-wrap:break-word; }
+  a { color:var(--ink); text-underline-offset:3px; }
+  a:hover { color:var(--accent); }
+  a:focus-visible, summary:focus-visible, button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:4px; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 20px; }
+  header.top { background:var(--deep); color:#fff; padding:10px 0; }
   header.top a { color:#fff; text-decoration:none; font-weight:600; }
-  header.top .wrap { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-  header.top .home { font-family:'Fraunces',serif; font-size:19px; }
-  nav.crumbs { font-size:13px; color:var(--muted); margin:18px 0 6px; }
-  nav.crumbs a { color:var(--muted); }
-  h1 { font-family:'Fraunces',serif; font-size:clamp(26px,6vw,38px); line-height:1.15; color:var(--ink); margin:6px 0 12px; }
-  h2 { font-family:'Fraunces',serif; font-size:22px; color:var(--ink); margin:30px 0 10px; }
-  p.lede { font-size:18px; color:#24372c; }
-  .cta { display:inline-block; background:var(--accent); color:#fff; font-weight:600; text-decoration:none; padding:14px 22px; border-radius:12px; margin:18px 0 6px; min-height:44px; }
-  .cta.ghost { background:transparent; color:var(--ink); border:1.5px solid var(--ink); margin-left:6px; }
-  .note { font-size:13px; color:var(--muted); }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin:10px 0; }
-  ul.tests { list-style:none; }
-  ul.tests li { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:15px; flex-wrap:wrap; }
+  header.top .wrap { max-width:1080px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  header.top .home { font-family:'Fraunces',serif; font-size:22px; font-weight:700; padding:8px 0; }
+  header.top .home + a { background:var(--pink); color:#06381D; font-size:15px; padding:10px 16px; min-height:44px; display:inline-flex; align-items:center; border-radius:999px; }
+  header.top .home + a:hover { background:#fff; }
+  header.top a:focus-visible, footer a:focus-visible { outline-color:#fff; }
+  header.top .home + a:focus-visible, .cta:focus-visible { border-radius:999px; }
+  nav.crumbs { font-size:14px; color:var(--muted); margin:14px 0 6px; }
+  nav.crumbs a { color:var(--muted); display:inline-block; padding:11px 0; }
+  h1, h2 { font-family:'Fraunces',Georgia,serif; font-weight:700; font-variation-settings:'opsz' 40; color:var(--deep); text-wrap:balance; }
+  h1 { font-size:clamp(34px,6.4vw,54px); line-height:1.05; letter-spacing:-.024em; margin:0 0 18px; }
+  h2 { font-size:clamp(25px,3.4vw,31px); line-height:1.15; letter-spacing:-.015em; margin:52px 0 14px; }
+  h2 a { display:inline-block; padding:8px 0; }
+  p, ul, ol { margin-bottom:14px; }
+  p.lede { font-size:clamp(18px,2.3vw,21px); line-height:1.5; color:var(--deep); padding-bottom:24px; margin-bottom:18px; border-bottom:2px dashed rgba(7,82,41,.3); }
+  .note { font-size:15px; color:var(--muted); }
+  .cta { display:inline-flex; align-items:center; justify-content:center; text-align:center; background:var(--accent); color:#fff; font-weight:600; font-size:17px; line-height:1.25; text-decoration:none; padding:14px 26px; border-radius:999px; margin:12px 10px 10px 0; min-height:54px; }
+  .cta:hover { background:#9E0C4B; color:#fff; }
+  .cta.ghost { background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink); }
+  .cta.ghost:hover { background:var(--ink); color:#fff; }
+  .card { background:#fff; border-radius:18px; padding:22px 24px; margin:20px 0; box-shadow:var(--lift); }
+  .card > :last-child { margin-bottom:0; }
+  ul.tests { list-style:none; margin-bottom:0; }
+  ul.tests li { display:flex; justify-content:space-between; align-items:center; gap:6px 12px; padding:13px 0; border-bottom:1px solid var(--line); font-size:16px; line-height:1.45; flex-wrap:wrap; font-variant-numeric:tabular-nums; }
   ul.tests li:last-child { border-bottom:none; }
-  .pill { font-size:12px; background:var(--paper-warm); border-radius:20px; padding:2px 10px; color:var(--muted); white-space:nowrap; }
-  ol.steps { padding-left:20px; } ol.steps li { margin:6px 0; }
-  ul.near { list-style:none; } ul.near li { padding:6px 0; }
-  .grid { columns:2 220px; column-gap:24px; } .grid a { display:block; padding:4px 0; break-inside:avoid; }
-  details { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; }
-  summary { font-weight:600; cursor:pointer; }
-  .facts p { margin:8px 0; }
-  .alert-form label { display:block; font-weight:600; margin-bottom:8px; }
-  .alert-form input[type=email] { width:100%; max-width:420px; font:inherit; padding:12px; border:1.5px solid var(--line); border-radius:10px; background:#fff; min-height:44px; }
-  .alert-form button.cta { border:0; cursor:pointer; font:inherit; font-weight:600; margin-top:10px; }
+  ul.tests b { color:var(--deep); }
+  .pill { display:inline-block; font-size:13px; line-height:1.4; font-weight:500; background:#E3EBE1; border-radius:7px; padding:3px 9px; color:#35503F; white-space:nowrap; }
+  ol.steps { list-style:none; padding:0; counter-reset:s; margin:22px 0; }
+  ol.steps > li { counter-increment:s; position:relative; padding:4px 0 22px 58px; margin:0; min-height:66px; }
+  ol.steps > li::before { content:counter(s); position:absolute; left:0; top:0; width:38px; height:38px; border-radius:50%; background:var(--deep); color:#fff; font-weight:600; font-size:17px; line-height:38px; text-align:center; }
+  ol.steps > li:not(:last-child)::after { content:''; position:absolute; left:17px; top:46px; bottom:6px; width:4px; background:repeating-linear-gradient(180deg,rgba(7,82,41,.4) 0 10px,transparent 10px 18px); }
+  ul.near { list-style:none; border-top:1px solid var(--line); }
+  ul.near li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 12px; padding:2px 0; min-height:48px; border-bottom:1px solid var(--line); }
+  ul.near li a { padding:9px 0; }
+  .grid { columns:2 220px; column-gap:24px; } .grid a { display:block; padding:9px 0; break-inside:avoid; }
+  details { border-top:1px solid var(--line); }
+  details:last-of-type { border-bottom:1px solid var(--line); }
+  summary { font-weight:600; font-size:18px; line-height:1.35; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:18px; padding:16px 0; min-height:58px; color:var(--deep); }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:''; flex:none; width:14px; height:14px; background:linear-gradient(var(--accent),var(--accent)) center/14px 2px no-repeat,linear-gradient(var(--accent),var(--accent)) center/2px 14px no-repeat; }
+  details[open] summary::after { background:linear-gradient(var(--accent),var(--accent)) center/14px 2px no-repeat; }
+  details p { margin:0 0 18px !important; }
+  .facts p { margin:0 0 12px; }
+  .alert-form { margin-top:44px; }
+  .alert-form label { display:block; font-weight:600; font-size:18px; line-height:1.35; color:var(--deep); margin-bottom:12px; }
+  .alert-form input[type=email] { display:block; width:100%; max-width:420px; font:inherit; color:#14241B; padding:13px 14px; border:1.5px solid var(--field); border-radius:12px; background:#fff; min-height:54px; }
+  .alert-form input[type=email]:focus { outline:none; border-color:var(--ink); box-shadow:0 0 0 3px rgba(10,107,54,.22); }
+  .alert-form button.cta { border:0; cursor:pointer; font-family:inherit; margin-top:14px; }
   .alert-form .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
-  footer { margin:40px 0 0; padding:24px 0 40px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
-  footer a { color:var(--muted); margin-right:12px; }
+  #ca-msg { color:var(--deep); font-weight:600; }
+  footer { margin:64px 0 0; padding:36px 0 44px; background:var(--deep); font-size:15px; color:#CFE0CE; }
+  footer .wrap { max-width:1080px; }
+  footer p { max-width:75ch; }
+  footer a { color:#fff; margin-right:20px; display:inline-block; padding:10px 0; }
+  footer a:hover { color:var(--pink); }
+  @media (max-width:600px) {
+    .cta { display:flex; width:100%; margin:10px 0; }
+    h2 { margin-top:44px; }
+    .card { padding:20px 18px; }
+    ul.tests li { font-size:15px; }
+  }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TestNow","item":"https://testnowcancellationsandswaps.co.uk/"},{"@type":"ListItem","position":2,"name":"Test centres","item":"https://testnowcancellationsandswaps.co.uk/test-centres/"},{"@type":"ListItem","position":3,"name":"North-east England","item":"https://testnowcancellationsandswaps.co.uk/test-centres/north-east-england/"},{"@type":"ListItem","position":4,"name":"Darlington","item":"https://testnowcancellationsandswaps.co.uk/test-centres/darlington.html"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I swap my driving test at Darlington?","acceptedAnswer":{"@type":"Answer","text":"Yes. Swaps are done by phoning DVSA on 0300 200 1122, and both learners must hold a live booking. List your Darlington test on TestNow and we match you with someone who wants your date and has one you want, at Darlington or a nearby centre."}},{"@type":"Question","name":"Which centres are near Darlington?","acceptedAnswer":{"@type":"Answer","text":"The nearest centres we match with are Middlesbrough (about 16 miles away), Northallerton (about 18 miles away), Hartlepool (about 20 miles away)."}},{"@type":"Question","name":"Does it cost anything?","acceptedAnswer":{"@type":"Answer","text":"No. TestNow is free for learners. A swap only ever happens by phoning DVSA on 0300 200 1122. If anyone asks you to pay for a test date, it is a scam."}},{"@type":"Question","name":"Is my phone number shared?","acceptedAnswer":{"@type":"Answer","text":"No. You are matched in an anonymous chat and only ever see the other person as a label. Phone numbers, emails and links are removed automatically."}}]}</script>
