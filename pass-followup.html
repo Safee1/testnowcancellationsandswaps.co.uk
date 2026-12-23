@@ -154,9 +154,20 @@
     document.getElementById('confirmBtn').addEventListener('click', submitOutcome);
   }
 
+  // One answer per page load: a double tap (or tapping both buttons) must not
+  // send twice. Every render that follows replaces these buttons, so the
+  // flag is never reset.
+  var SENDING = false;
   function submitOutcome() {
-    var btn = document.getElementById('confirmBtn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Please wait…'; }
+    if (SENDING) return;
+    SENDING = true;
+    var btn = document.getElementById('confirmBtn') ||
+      document.getElementById(OUTCOME === 'passed' ? 'choosePassed' : 'chooseFailed');
+    ['confirmBtn', 'choosePassed', 'chooseFailed'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.disabled = true;
+    });
+    if (btn) { btn.textContent = 'Please wait…'; }
     fetch(SHEET_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
