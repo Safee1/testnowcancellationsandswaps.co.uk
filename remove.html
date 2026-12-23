@@ -19,156 +19,63 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
-  /* Same design tokens as index.html — keep in sync if index changes */
-  :root {
-    --ink: #0A6B36;
-    --ink-soft: #037434;
-    --paper: #F5F0E6;
-    --paper-warm: #EBE3D2;
-    --accent: #C3135F;
-    --muted: #58685F;
-    --radius: 18px;
-  }
+  /* Same tokens and treatments as index.html (Dec 2026): dark green heading
+     band behind the top of one white card. */
+  :root { --ink:#0A6B36; --ink-soft:#037434; --deep:#075229; --paper:#F5F0E6; --paper-warm:#EBE3D2; --accent:#C3135F; --pink:#FFB0D2; --muted:#58685F; --body:#24372C; --line:rgba(7,82,41,.18); --field:#6E8A7A; --lift:0 1px 2px rgba(7,50,26,.06),0 10px 28px -14px rgba(7,50,26,.2); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:'Inter Tight',-apple-system,BlinkMacSystemFont,sans-serif; background:linear-gradient(var(--deep),var(--deep)) top/100% 210px no-repeat var(--paper); color:var(--body); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; overflow-wrap:break-word; min-height:100vh; min-height:100dvh; padding:20px 20px 60px; }
+  a { color:var(--ink); text-underline-offset:3px; }
+  a:hover { color:var(--accent); }
+  a:focus-visible, button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--paper);
-    color: var(--ink);
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-    padding: 28px 20px 60px;
-  }
-  a { color: inherit; }
+  .top { width:100%; max-width:600px; margin:0 auto 22px; }
+  .top a.home { display:inline-block; font-size:16px; font-weight:600; color:#fff; text-decoration:none; padding:10px 0; }
+  .top a.home:hover { color:var(--pink); }
+  .top a.home:focus-visible { outline-color:#fff; }
+  .card { width:100%; max-width:600px; margin:0 auto; background:#fff; border-radius:24px; padding:44px; box-shadow:var(--lift); }
 
-  .top { max-width: 560px; margin: 0 auto 28px; }
-  .top a.home {
-    font-size: 14px;
-    text-decoration: none;
-    opacity: .75;
-  }
-  .top a.home:hover { opacity: 1; }
+  h1, h2 { font-weight:700; font-family:'Fraunces',Georgia,serif; font-variation-settings:'opsz' 40; color:var(--deep); text-wrap:balance; }
+  h1 { font-size:clamp(32px,5vw,42px); line-height:1.08; letter-spacing:-.022em; margin-bottom:14px; }
+  .sub { font-size:18px; line-height:1.5; margin-bottom:28px; }
 
-  .card {
-    background: var(--paper-warm);
-    border: 1.5px solid var(--ink);
-    border-radius: 24px;
-    padding: 36px 24px;
-    max-width: 560px;
-    margin: 0 auto;
-    box-shadow: 8px 8px 0 var(--ink);
-  }
-  @media (min-width: 720px) { .card { padding: 48px; } }
+  .field { display:flex; flex-direction:column; gap:8px; margin-bottom:22px; }
+  label { font-size:16px; font-weight:600; line-height:1.35; color:var(--ink); }
+  input[type="email"], input[type="tel"] { width:100%; min-height:54px; padding:13px 14px; font-family:inherit; font-size:17px; /* 16px+ on purpose: stops iOS zoom-on-focus */ border:1.5px solid var(--field); border-radius:12px; background:#fff; color:#14241B; }
+  input::placeholder { color:#66756C; opacity:1; }
+  input[type="email"]:focus, input[type="tel"]:focus { outline:none; border-color:var(--ink); box-shadow:0 0 0 3px rgba(10,107,54,.22); }
 
-  h1 {
-    font-family: 'Fraunces', serif;
-    font-size: 30px;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-    margin-bottom: 12px;
-  }
-  .sub { color: var(--ink-soft); font-size: 16px; margin-bottom: 26px; max-width: 46ch; }
+  .btn { min-height:60px; display:inline-flex; align-items:center; justify-content:center; text-align:center; width:100%; padding:14px 24px; border:none; border-radius:999px; font-family:inherit; font-size:18px; font-weight:600; line-height:1.25; text-decoration:none; background:var(--accent); color:#fff; cursor:pointer; transition:background-color .18s ease; }
+  .btn:hover:not(:disabled) { background:#9E0C4B; }
+  .btn:disabled { background:#E3E6DF; color:#4C5B52; box-shadow:none; cursor:not-allowed; }
 
-  .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-  label {
-    font-size: 12px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  input[type="tel"] {
-    font-family: inherit;
-    font-size: 16px; /* 16px on purpose — also stops iOS zoom-on-focus */
-    padding: 14px 16px;
-    border: 1.5px solid var(--ink);
-    background: var(--paper);
-    border-radius: 10px;
-    color: var(--ink);
-    transition: border-color .2s;
-    width: 100%;
-  }
-  input[type="tel"]:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(215,85,59,.15);
-  }
+  .field-error { display:flex; align-items:flex-start; gap:9px; margin:0; padding:13px 16px; border-radius:12px; background:#FDEAEA; color:#A01313; font-size:16px; line-height:1.45; min-width:0; overflow-wrap:anywhere; }
+  .field-error::before { content:'⚠'; flex-shrink:0; }
+  .btn ~ .field-error { margin-top:16px; }
 
-  .confirm-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 22px;
-  }
-  .confirm-row input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-    margin-top: 2px;
-    accent-color: var(--accent);
-    flex-shrink: 0;
-    cursor: pointer;
-  }
-  .confirm-row label {
-    text-transform: none;
-    letter-spacing: normal;
-    font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
-  }
+  .done { text-align:center; padding:8px 0 4px; }
+  .done .tick { display:flex; align-items:center; justify-content:center; width:64px; height:64px; margin:0 auto 18px; border-radius:50%; background:#E3F1E8; color:var(--ink); font-size:32px; line-height:1; }
+  .done h2 { font-size:30px; line-height:1.15; margin-bottom:10px; }
+  .done p { max-width:44ch; margin:0 auto; }
 
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 14px 24px;
-    border-radius: 999px;
-    font-weight: 500;
-    font-size: 16px;
-    line-height: 1;
-    transition: all .2s ease;
-    cursor: pointer;
-    border: none;
-    font-family: inherit;
-    width: 100%;
-    background: var(--ink);
-    color: var(--paper);
-  }
-  .btn:hover:not(:disabled) { background: var(--accent); transform: translateY(-1px); }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .fallback { margin-top:24px; font-size:15px; line-height:1.5; color:var(--muted); text-align:center; }
+  .fallback a { display:inline-block; max-width:100%; padding:11px 0; font-weight:600; overflow-wrap:anywhere; }
+  @media (min-width:601px) { .fallback a { display:inline; padding:0; } }
 
-  .field-error {
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--accent);
-    margin: 0;
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-  }
-  .field-error[hidden] { display: none; }
-  .field-error::before { content: '⚠'; flex-shrink: 0; }
+  /* small print under the email box: overrides its inline size and opacity */
+  .field p[style] { margin:0 !important; font-size:15px !important; line-height:1.45; color:var(--muted); opacity:1 !important; }
+  .confirm-row { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+  .confirm-row input[type="checkbox"] { width:24px; height:24px; flex-shrink:0; accent-color:var(--ink); cursor:pointer; }
+  .confirm-row input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .confirm-row label { flex:1; padding:11px 0; font-size:17px; font-weight:500; color:var(--body); cursor:pointer; }
 
-  .done {
-    text-align: center;
-    padding: 12px 0 4px;
+  @media (max-width:600px) {
+    body { padding:12px 14px 40px; }
+    .top { margin-bottom:14px; padding:0 6px; }
+    .card { padding:28px 20px; border-radius:20px; }
+    .sub { font-size:17px; }
   }
-  .done .tick { font-size: 40px; margin-bottom: 10px; }
-  .done h2 {
-    font-family: 'Fraunces', serif;
-    font-size: 23px;
-    margin-bottom: 10px;
-  }
-  .done p { color: var(--ink-soft); font-size: 16px; max-width: 44ch; margin: 0 auto; }
-
-  .fallback {
-    margin-top: 22px;
-    font-size: 14px;
-    color: var(--muted);
-    text-align: center;
-  }
-  .fallback a { color: var(--ink-soft); }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; animation:none !important; } }
 </style>
 <script src="/assets/attribution.js"></script>
 </head>

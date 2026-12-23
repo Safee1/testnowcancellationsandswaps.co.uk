@@ -17,50 +17,84 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#0A6B36; --ink-soft:#0E8C45; --paper:#F5F0E6; --paper-warm:#EBE3D2; --accent:#D6206E; --muted:#5b6b62; --max:640px; }
+  /* Same tokens and treatments as instructors.html / index.html (Dec 2026). */
+  :root { --ink:#0A6B36; --ink-soft:#037434; --deep:#075229; --paper:#F5F0E6; --paper-warm:#EBE3D2; --accent:#C3135F; --pink:#FFB0D2; --muted:#58685F; --body:#24372C; --line:rgba(7,82,41,.18); --field:#6E8A7A; --lift:0 1px 2px rgba(7,50,26,.06),0 10px 28px -14px rgba(7,50,26,.2); }
   * { box-sizing:border-box; margin:0; padding:0; }
   html { scroll-behavior:smooth; }
-  body { font-family:'Inter Tight',sans-serif; background:var(--paper); color:var(--ink); line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
-  a { color:var(--accent); text-decoration:underline; }
-  .wrap { max-width:var(--max); margin:0 auto; padding:0 24px; }
-  header.nav { padding:22px 0; border-bottom:1px solid rgba(10,107,54,.15); }
-  .nav-inner { display:flex; align-items:center; justify-content:space-between; max-width:1240px; margin:0 auto; padding:0 24px; }
-  .brand { display:flex; align-items:center; gap:14px; text-decoration:none; }
-  .brand img { height:30px; }
+  body { font-family:'Inter Tight',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--paper); color:var(--body); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden; overflow-wrap:break-word; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
+  a { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+  a:hover { color:var(--accent); }
+  a:focus-visible, button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .wrap { max-width:700px; margin:0 auto; padding:0 28px; }
+
+  header.nav { padding:12px 0; background:var(--paper); border-bottom:1px solid var(--line); }
+  .nav-inner { display:flex; align-items:center; justify-content:space-between; gap:16px; max-width:1240px; margin:0 auto; padding:0 28px; }
+  .brand { display:flex; align-items:center; gap:14px; text-decoration:none; min-height:44px; }
+  .brand img { height:34px; }
   .brand-tag { padding-left:14px; border-left:1.5px solid rgba(10,107,54,.25); }
-  .brand-tag small { font-size:12px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); }
-  .back { font-size:14px; color:var(--ink); text-decoration:none; opacity:.8; display:inline-block; padding:11px 0; }
-  main { padding:56px 0 100px; }
-  .eyebrow { font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
-  h1 { font-family:'Fraunces',serif; font-weight:500; font-size:clamp(28px,5vw,42px); line-height:1.05; letter-spacing:-.03em; margin-bottom:14px; }
-  .lede { font-size:16px; color:var(--ink-soft); margin-bottom:30px; }
-  .box { background:#fff; border:1.5px solid var(--ink); border-radius:16px; padding:26px; box-shadow:5px 5px 0 var(--ink); }
-  label { display:block; font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; margin-bottom:6px; margin-top:18px; }
+  .brand-tag small { font-size:13px; font-weight:500; letter-spacing:.04em; color:var(--muted); }
+  .back { font-size:15px; font-weight:500; color:var(--ink); text-decoration:none; display:inline-block; padding:11px 0; white-space:nowrap; flex-shrink:0; }
+  .back:hover { color:var(--accent); text-decoration:underline; text-underline-offset:5px; }
+
+  main { flex:1 0 auto; width:100%; padding:0 0 88px; }
+  h1, h2 { font-weight:700; font-family:'Fraunces',Georgia,serif; font-variation-settings:'opsz' 40; color:var(--deep); text-wrap:balance; }
+  h1 { font-size:clamp(36px,5.4vw,60px); line-height:1.04; letter-spacing:-.026em; }
+  .eyebrow { font-size:16px; font-weight:600; line-height:1.4; }
+
+  footer { background:var(--deep); padding:36px 24px 44px; text-align:center; font-size:15px; color:#CFE0CE; }
+
+  /* Heading band: the clipped spread shadow paints it edge to edge */
+  #invalid > .eyebrow, #formwrap > .eyebrow, #invalid > h1, #formwrap > h1, #invalid > .lede, #formwrap > .lede { background:var(--deep); margin:0; max-width:none; box-shadow:0 0 0 100vmax var(--deep); clip-path:inset(-1px -100vmax); }
+  #invalid > .eyebrow, #formwrap > .eyebrow { padding:56px 0 12px; color:var(--pink); }
+  #invalid > h1, #formwrap > h1 { color:#FFFDF9; padding:0 0 20px; }
+  #invalid > .lede, #formwrap > .lede { padding:0 0 52px; color:#E3EEDF; }
+  .lede { font-size:20px; line-height:1.5; }
+  h1 { overflow-wrap:anywhere; }
+  .status { font-size:17px; color:var(--muted); padding:56px 0; }
+
+  .box { background:#fff; border-radius:24px; padding:40px; margin-top:36px; box-shadow:var(--lift); }
+  label { display:block; font-size:16px; font-weight:600; line-height:1.35; color:var(--ink); margin:24px 0 8px; }
   label:first-of-type { margin-top:0; }
-  input, textarea { width:100%; padding:12px 13px; font-size:16px; font-family:inherit; border:1.5px solid rgba(10,107,54,.35); border-radius:10px; background:var(--paper); color:var(--ink); }
-  textarea { min-height:110px; resize:vertical; }
-  .charcount { font-size:12px; color:var(--muted); text-align:right; margin-top:4px; }
-  .stars { display:flex; gap:8px; font-size:36px; line-height:1; user-select:none; }
-  .stars span { cursor:pointer; color:rgba(10,107,54,.25); transition:color .1s; border-radius:6px; padding:4px; }
+  input, textarea { width:100%; min-height:54px; padding:13px 14px; font-size:17px; font-family:inherit; border:1.5px solid var(--field); border-radius:12px; background:#fff; color:#14241B; }
+  textarea { min-height:130px; line-height:1.5; resize:vertical; }
+  ::placeholder { color:#66756C; opacity:1; }
+  input:focus, textarea:focus { outline:none; border-color:var(--ink); box-shadow:0 0 0 3px rgba(10,107,54,.22); }
+  input:disabled, textarea:disabled { background:#F1F5EE; color:#4C5B52; border-color:var(--line); }
+  .charcount { font-size:14px; color:var(--muted); text-align:right; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .hint { font-size:15px; line-height:1.45; color:var(--muted); margin-top:8px; }
+  .stars { display:flex; gap:6px; font-size:38px; line-height:1; user-select:none; margin-left:-6px; }
+  .stars span { display:flex; align-items:center; justify-content:center; min-width:48px; min-height:48px; cursor:pointer; color:#93A79A; border-radius:10px; transition:color .12s; }
+  .stars span:hover { color:var(--ink); }
   .stars span.on { color:var(--accent); }
   /* Keyboard users have to be able to SEE which star they're on, or the
      arrow-key support below is invisible and therefore useless. */
-  .stars span:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-  .hint { font-size:12px; color:var(--muted); margin-top:6px; }
-  .btn { margin-top:24px; width:100%; padding:14px; border-radius:999px; border:none; cursor:pointer; font-family:inherit; font-size:16px; font-weight:600; background:var(--ink); color:var(--paper); }
-  .btn:disabled { opacity:.6; cursor:default; }
-  .msg { display:none; margin-top:16px; padding:14px 16px; border-radius:10px; font-size:14px; }
-  .msg.ok { display:block; background:#e7f4ec; color:#0A6B36; border:1.5px solid #0A6B36; }
-  .msg.err { display:block; background:#fdeaea; color:#a01313; border:1.5px solid #a01313; }
-  .status { font-size:15px; color:var(--muted); padding:24px 0; }
-  footer { border-top:1.5px solid var(--ink); padding:40px 0; text-align:center; font-size:13px; color:var(--muted); }
+  .stars span:focus-visible { outline:3px solid var(--ink); outline-offset:1px; }
+  .btn { margin-top:28px; width:100%; min-height:60px; padding:14px 24px; border-radius:999px; border:none; cursor:pointer; font-family:inherit; font-size:19px; font-weight:600; background:var(--accent); color:#fff; transition:background-color .18s ease; }
+  .btn:hover { background:#9E0C4B; }
+  .btn:disabled { background:#E3E6DF; color:#4C5B52; cursor:default; }
+  .msg { display:none; margin-top:18px; padding:16px 18px; border-radius:12px; font-size:16px; line-height:1.5; }
+  .msg.ok { display:block; background:#E3F1E8; color:var(--deep); }
+  .msg.err { display:block; background:#FDEAEA; color:#A01313; }
 
   @media (max-width:600px) {
-    main { padding:36px 0 64px; }
-    .wrap { padding:0 18px; }
-    .box { padding:20px 16px; }
-    .stars { gap:10px; }
+    main { padding:0 0 64px; }
+    .wrap, .nav-inner { padding:0 20px; }
+    header.nav { padding:9px 0; }
+    .brand { flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; }
+    .brand img { height:24px; }
+    .brand-tag { padding-left:0; border-left:none; line-height:1.2; }
+    .brand-tag small { font-size:12px; letter-spacing:.02em; white-space:nowrap; }
+    #invalid > .eyebrow, #formwrap > .eyebrow { padding:30px 0 8px; }
+    #invalid > h1, #formwrap > h1 { padding-bottom:14px; }
+    #invalid > .lede, #formwrap > .lede { padding-bottom:34px; }
+    footer { padding:32px 20px 40px; }
   }
+  @media (max-width:600px) {
+    .lede { font-size:18px; line-height:1.45; }
+    .box { padding:26px 18px 24px; margin:28px -6px 0; border-radius:20px; }
+    .stars { gap:2px; }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; animation:none !important; } }
 </style>
 <script src="/assets/attribution.js"></script>
 </head>
