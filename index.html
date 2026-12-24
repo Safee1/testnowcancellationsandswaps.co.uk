@@ -1633,6 +1633,8 @@
   .enquiry-panel .field select:disabled { background: #F2F3EE; color: #5A675F; opacity: 1; border-color: #B9C5BC; }
   .enquiry-panel .field select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(10,107,54,.22); }
   .enquiry-panel .field .enq-hint { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+  .enquiry-panel .field .enq-near-note { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #fdeaf1; color: #8E0B44; font-size: 14.5px; line-height: 1.45; }
+  .enquiry-panel .field .enq-near-note[hidden] { display: none; }
   .form-wrap ::placeholder, .enquiry-panel ::placeholder { color: #66756C; opacity: 1; }
   .form-wrap input:focus, .form-wrap select:focus, .form-wrap textarea:focus, .enquiry-panel .field input:focus, .enquiry-panel .field textarea:focus {
     border-color: var(--ink); box-shadow: 0 0 0 3px rgba(10,107,54,.22);
@@ -2022,11 +2024,24 @@
         <label for="enq-region">Your own test centre</label>
         <select id="enq-region" aria-label="Your region"><option value="">Choose your region…</option></select>
         <select id="enq-centre" aria-label="Your own test centre" disabled><option value="">Pick a region first</option></select>
+        <p class="enq-hint enq-near-note" id="enq-near-note" role="status" hidden></p>
       </div>
       <div class="field">
         <label for="enq-date">Your own test date</label>
         <input id="enq-date" type="date">
         <p class="enq-hint">The test you have now, so the other learner can see what they would be swapping into.</p>
+      </div>
+      <div class="field">
+        <label for="enq-test-type">Your test type</label>
+        <select id="enq-test-type">
+          <option value="">Choose…</option>
+          <option value="weekday">Weekday (£62)</option>
+          <option value="weekend">Evening, weekend or bank holiday (£75)</option>
+          <option value="extra-time">Extra-time test (disability, health condition or learning difficulty)</option>
+          <option value="extended-weekday">Extended test for disqualified drivers, weekday (£124)</option>
+          <option value="extended-evening">Extended test for disqualified drivers, evening or weekend (£150)</option>
+        </select>
+        <p class="enq-hint">DVSA only swaps tests of the same type.</p>
       </div>
       <div class="field">
         <label for="enq-message">Message (optional)</label>
@@ -3225,6 +3240,37 @@
   const enqRegion = document.getElementById('enq-region');
   const enqCentre = document.getElementById('enq-centre');
   const enqDate = document.getElementById('enq-date');
+  const enqType = document.getElementById('enq-test-type');   // v201
+  const enqNearNote = document.getElementById('enq-near-note');
+  let enqListingCentre = '';
+  // v201: DVSA only swaps between a centre and its 3 nearest, for both learners. Same comparison as the
+  // backend (letters and digits only, '- about 9 miles away' tails dropped). 'ok' | 'no' | 'unknown'.
+  function enqCentreKey(x) { return String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function enqCanMove(from, to) {
+    const f = enqCentreKey(from), t = enqCentreKey(to);
+    if (!f || !t) return 'unknown';
+    if (f === t) return 'ok';
+    const near = function (k) {
+      const c = CENTRES.find(function (c) { return enqCentreKey(c.centre) === k; });
+      if (!c || !Array.isArray(c.moves)) return null;
+      const list = c.moves.map(function (m) { return enqCentreKey(String(m == null ? '' : m).replace(/\s*[\u2013\u2014-]\s*about\b.*$/i, '')); }).filter(Boolean);
+      return list.length ? list : null;
+    };
+    const nf = near(f), nt = near(t);
+    if (!nf || !nt) return 'unknown';
+    return nf.indexOf(t) > -1 ? 'ok' : 'no';
+  }
+  // A heads-up only: the backend makes the real decision when the request is sent.
+  function enqUpdateNearNote() {
+    try {
+      const own = enqCentre.value || '';
+      const bad = own && enqListingCentre && (enqCanMove(own, enqListingCentre) === 'no' || enqCanMove(enqListingCentre, own) === 'no');
+      if (!bad) { enqNearNote.hidden = true; enqNearNote.textContent = ''; return; }
+      enqNearNote.textContent = 'DVSA only swaps a test to your own centre or one of its 3 nearest, for both learners. ' + own + ' and ' + enqListingCentre + ' are not near enough, so DVSA would refuse this swap. Look for a listing at or near ' + own + '.';
+      enqNearNote.hidden = false;
+    } catch (e) { enqNearNote.hidden = true; }
+  }
+  enqCentre.addEventListener('change', enqUpdateNearNote);
   function enqTodayStr() {
     const n = new Date();
     return n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
@@ -3259,14 +3305,17 @@
       if (!enqDate.value && mainDate && mainDate >= enqTodayStr()) enqDate.value = mainDate;
     } catch (e) {}
   }
-  enqRegion.addEventListener('change', function () { fillCentreSelect(enqCentre, enqRegion.value, 'Pick a region first'); });
+  enqRegion.addEventListener('change', function () { fillCentreSelect(enqCentre, enqRegion.value, 'Pick a region first'); enqUpdateNearNote(); });
 
   function openEnquiryPanel(btn) {
     ENQUIRY_LISTING_ID = btn.dataset.id || '';
     if (!ENQUIRY_LISTING_ID) return;
     enquiryTarget.textContent = [btn.dataset.centre, btn.dataset.region].filter(Boolean).join(', ') + (btn.dataset.dateDisplay ? ' — ' + btn.dataset.dateDisplay : (btn.dataset.date ? ' — ' + btn.dataset.date : ''));
     enquiryError.hidden = true;
+    enqListingCentre = btn.dataset.centre || '';
     enqPrepareOwnTest(btn.dataset.region || '');
+    try { if (!enqType.value) { const mt = (document.getElementById('test-type') || {}).value || ''; if (mt) enqType.value = mt; } } catch (e) {}
+    enqUpdateNearNote();
     enquirySent.style.display = 'none';
     enquiryPanel.style.display = 'block';
     enquiryPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3323,6 +3372,12 @@
       enquiryError.hidden = false;
       return;
     }
+    const myType = enqType.value || '';
+    if (!myType) {
+      enquiryError.textContent = 'Please choose your test type. DVSA only swaps tests of the same type.';
+      enquiryError.hidden = false;
+      return;
+    }
     enquiryError.hidden = true;
     enquirySubmitBtn.disabled = true;
     enquirySubmitBtn.textContent = 'Sending…';
@@ -3335,7 +3390,7 @@
       body: JSON.stringify({
         action: 'enquire', listingId: ENQUIRY_LISTING_ID,
         name: name, email: email, phone: phone, message: message,
-        myCentre: myCentre, myRegion: myRegion, myDate: myDate,
+        myCentre: myCentre, myRegion: myRegion, myDate: myDate, testType: myType,
         website: honeypot, formLoadedAt: PAGE_LOADED_AT, source: TN_SOURCE || ''
       })
     }).then(function (r) { return r.json(); })
