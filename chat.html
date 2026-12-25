@@ -102,8 +102,8 @@
   .g-link { background:none; border:none; padding:0; min-height:44px; font-family:inherit; font-size:14.5px; font-weight:600; color:var(--ink); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
   .g-link:disabled { opacity:.5; cursor:not-allowed; }
   .g-note { font-size:13.5px; line-height:1.4; color:var(--muted); }
-  .g-ask .g-err:empty { display:none; }
-  .guide:focus { outline:none; } /* focused by the script only, so keyboard users carry on from the new card */
+  .g-ask .g-err:empty, .g-otherno .g-err:empty { display:none; }
+  .guide:focus, .closed-banner:focus, .sys:focus { outline:none; } /* focused by the script only, so keyboard users carry on from the new card */
   .say202 { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   @media (max-width:400px), (max-height:720px) { /* the whole card fits on a small phone */
     .guide.g-ask { max-width:100%; padding:11px 13px; line-height:1.4; }
@@ -480,6 +480,9 @@
   let CARD202 = null;          // both tests, for the yes / no card
   let CONTEXT202 = '';         // the centre pair, shown when the tests are not known
   let CLEAN202 = false, REF_LATER_ON202 = false, NO_RELEASE202 = false;
+  let EARLY_CLOSE204 = false;  // v204: the backend lets me close the chat straight after the other learner's No
+  let closing204 = false;      // v204: my "Close this chat now" is on its way, or went through
+  let refused204 = null;       // v204: the line that says why it did not close, until the question is back below it
   let myAns202 = '', otherAns202 = '';  // latest answer of each side: 'yes', 'no', 'check' or ''
   let otherWrote202 = false, wrong202 = false, sending202 = false;
   let sentNow202 = false;      // an answer or the test details went out on this visit
@@ -553,6 +556,7 @@
           CARD202 = (d.card202 && d.card202.mine && d.card202.theirs) ? d.card202 : null;
           CONTEXT202 = String(d.context || '').slice(0, 120);
           CLEAN202 = d.cleanStart202 === true; REF_LATER_ON202 = d.refLater202 === true; NO_RELEASE202 = d.noRelease202 === true;
+          EARLY_CLOSE204 = d.earlyClose204 === true; // v204
           const note202 = document.getElementById('chipsNote202'); if (note202) note202.hidden = !CLEAN202;
         }
         SESSION_STATUS = d.status; HAS_EMAIL = (d.hasEmail === false) ? false : true;
@@ -865,7 +869,7 @@
   // No mode:'no-cors' — the JSON response must stay readable so a real
   // backend failure (session closed, invalid token, sheet error) surfaces
   // as an error instead of looking like a sent message.
-  function showLocalError(text) { const div = document.createElement('div'); div.className = 'sys'; div.textContent = text; stream.appendChild(div); scrollDown(); }
+  function showLocalError(text) { const div = document.createElement('div'); div.className = 'sys'; div.textContent = text; stream.appendChild(div); scrollDown(); return div; }
   function sendMessage() {
     if (YOU_ARE !== 'MOD') return; // v95: learners are buttons-only (see initSession)
     const text = input.value.trim();
@@ -953,7 +957,7 @@
     if (!CARD202 || !flowStarted || SESSION_STATUS !== 'open' || was === otherAns202) return;
     // after their message is drawn, and only if a later message in the same poll has not changed it
     if (otherAns202 === 'no' && hold202 !== 'no') setTimeout(function () { if (otherAns202 === 'no') showOtherNo202(); }, 0);
-    else if (was === 'no' && hold202 === 'otherno') setTimeout(function () { if (hold202 !== 'otherno') return; dropHold202(); awaiting = stepWaiting202; if (!awaiting) flowKickoff(); renderActionBar(); }, 0);
+    else if (was === 'no' && hold202 === 'otherno') setTimeout(function () { if (hold202 !== 'otherno') return; dropHold202(); awaiting = stepWaiting202; if (!awaiting) flowKickoff(); renderActionBar(); keepRefused204(); }, 0);
   }
   function other202() { return escapeHtml(OTHER_HANDLE || 'the other learner'); }
   function askTitle202() { return otherWrote202 ? (OTHER_HANDLE || 'The other learner') + ' is waiting for your answer' : 'You have a possible swap'; }
@@ -1065,7 +1069,52 @@
   function showOtherNo202() {
     if (hold202 === 'otherno' || SESSION_STATUS !== 'open') return;
     stepWaiting202 = awaiting && !hold202; // an ordinary question was open: it is still there if they change their mind
-    tell202(hold202Card('otherno', '<div class="g-text">' + other202().replace(/^./, x => x.toUpperCase()) + ' has said this swap doesn\'t suit them. You did nothing wrong. You do not need to do anything.' + (NO_RELEASE202 ? ' We will close this chat for you.' : '') + '</div>'));
+    const c = hold202Card('otherno', '<div class="g-text">' + other202().replace(/^./, x => x.toUpperCase()) + ' has said this swap doesn\'t suit them. You did nothing wrong. You do not need to do anything.' + (EARLY_CLOSE204 ? ' We will close this chat for you, or you can close it now.' : NO_RELEASE202 ? ' We will close this chat for you.' : '') + '</div>',
+      EARLY_CLOSE204 ? [['Close this chat now', ' alt', closeNow204]] : []);
+    if (EARLY_CLOSE204) {
+      c.classList.add('g-otherno');
+      const err = document.createElement('div'); err.className = 'g-err'; err.id = 'closeErr204'; err.setAttribute('role', 'alert'); c.appendChild(err);
+      if (closing204) c.querySelector('.g-btn').disabled = true; // Yes and No again while my close is on its way: the reply switches it on
+    }
+    tell202(c);
+  }
+  // v204: one tap, no reason asked. It is an ordinary "Not interested" close, which the backend allows at any time while the
+  // other learner's latest answer is No. The next poll then shows the closed chat.
+  function closeNow204() {
+    if (closing204 || hold202 !== 'otherno' || SESSION_STATUS !== 'open') return;
+    const btn = holdCard202.querySelector('.g-btn'), had = document.activeElement;
+    closing204 = true; refused204 = null; document.getElementById('closeErr204').textContent = ''; btn.disabled = true;
+    submitDecline('', function (j) { // true = dealt with here
+      if (j.result === 'success') { wakePolling(); return true; } // the button stays off until the chat shows as closed
+      closing204 = false;
+      if (SESSION_STATUS !== 'open') return true;
+      const late = j.message === 'too_soon'; // they changed their answer: the card goes with the next poll
+      if (hold202 === 'otherno') { // this card, or a new one if they said Yes and No again meanwhile
+        const b = holdCard202.querySelector('.g-btn'), now = document.activeElement;
+        b.disabled = false;
+        if (!late) {
+          document.getElementById('closeErr204').textContent = 'That didn\'t close. Please tap again.';
+          if (had === btn && (!now || now === document.body || now === btn)) b.focus({ preventScroll: true });
+        }
+        scrollDown();
+      }
+      if (late) wakePolling();
+      return !late; // too_soon: submitDecline shows its usual line, then tellRefused204
+    });
+  }
+  // The usual too_soon line after "Close this chat now": read out, and the keyboard moves to it because the button is about to go.
+  function tellRefused204(line) {
+    refused204 = line;
+    const a = document.activeElement;
+    if (a && holdCard202 && hold202 === 'otherno' && holdCard202.contains(a)) a.blur();
+    tell202(line, true);
+  }
+  // The question is taller than the card it replaces: on a small phone it would push that line out of sight.
+  function keepRefused204() {
+    const line = refused204; refused204 = null;
+    if (!line || !holdCard202 || line.nextElementSibling !== holdCard202) return;
+    const up = stream.getBoundingClientRect().top + 8 - line.getBoundingClientRect().top;
+    if (up > 0) stream.scrollTop -= up;
   }
   // One line in the bottom bar while a card above is waiting. '' = the usual bar.
   function barLine202() {
@@ -1531,7 +1580,8 @@
     // reference and test details and tapped ready. Before that, a "not eligible" tap was
     // recorded against a pair where one side had never entered a test (data we can't learn from).
     if (!(myDone && otherDone)) {
-      showLocalError('You can pick an outcome once you have both finished the set-up steps. If this swap is not right for you, tap "Not interested". In the first 48 hours that only works if you have already sorted your test. If something is wrong, tap Report.');
+      // v204: the 48-hour sentence is not true while the other learner's answer is No
+      showLocalError('You can pick an outcome once you have both finished the set-up steps. If this swap is not right for you, tap "Not interested".' + (EARLY_CLOSE204 && otherAns202 === 'no' ? '' : ' In the first 48 hours that only works if you have already sorted your test.') + ' If something is wrong, tap Report.');
       return;
     }
     document.getElementById('outcomeModal').classList.add('show');
@@ -1723,7 +1773,8 @@
   // v78 PATCH) can write the decline notice line itself, guarded by the
   // same idempotency check that closes the session. Reason is entirely
   // optional; declining with '' works exactly as the old flow did.
-  function submitDecline(reason) {
+  // v204: handled(reply), optional, sees the reply first ({} when there was none) and returns true when no line is needed here.
+  function submitDecline(reason, handled) {
     const modal = document.getElementById('declineModal');
     if (modal) modal.classList.remove('show');
     const otherWrap = document.getElementById('declineOtherWrap');
@@ -1731,11 +1782,12 @@
     if (SESSION_STATUS !== 'open') return;
     tfetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'chatClose', sid: SID, tk: TK, g: GATE, outcome: 'declined', reason: reason || '' }) })
       .then(r => r.json()).then(j => {
+        if (handled && handled(j)) return;
         if (j.result === 'success') return;
-        if (j.message === 'too_soon') showLocalError('⏳ Please give the other person a little longer — most swaps take a day or two. You can decline this match from ' + (j.declineOpensAt || 'in 48 hours') + '. If anything feels wrong, tap Report.');
+        if (j.message === 'too_soon') { const line = showLocalError('⏳ Please give the other person a little longer — most swaps take a day or two. You can decline this match from ' + (j.declineOpensAt || 'in 48 hours') + '. If anything feels wrong, tap Report.'); if (handled) tellRefused204(line); }
         else showLocalError('⚠ Could not close the chat — please try again.');
       })
-      .catch(() => showLocalError('⚠ Could not close the chat — please try again.'));
+      .catch(() => { if (handled && handled({})) return; showLocalError('⚠ Could not close the chat — please try again.'); });
   }
 
   // decline-reason modal wiring (Feature 2, v78)
@@ -1776,6 +1828,7 @@
     composer.parentNode.replaceChild(banner, composer);
     POLLING = false; clearTimeout(pollTimer); clearTimeout(pingTimer);
     dropHold202(); // v203: nothing left to answer
+    if (closing204) tell202(banner, true); // v204: their button has gone: say that it worked, and move the keyboard there
     const note202 = document.getElementById('chipsNote202'); if (note202) note202.hidden = true;
   }
 
