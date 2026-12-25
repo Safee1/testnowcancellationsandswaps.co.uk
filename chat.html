@@ -94,6 +94,24 @@
   .g-btn.alt { background:#fff; color:var(--ink); border:1.5px solid var(--ink); }
   .g-btn.alt:hover { background:#F1F5EE; }
   .g-btn:disabled { opacity:.5; cursor:not-allowed; }
+  /* v203: the yes / no card */
+  .g-lines { margin:6px 0; }
+  .g-ask .g-controls { gap:8px; margin-top:9px; }
+  .g-ask .g-btn { flex:1 1 auto; padding:0 14px; }
+  .g-links { display:flex; flex-wrap:wrap; gap:0 18px; }
+  .g-link { background:none; border:none; padding:0; min-height:44px; font-family:inherit; font-size:14.5px; font-weight:600; color:var(--ink); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .g-link:disabled { opacity:.5; cursor:not-allowed; }
+  .g-note { font-size:13.5px; line-height:1.4; color:var(--muted); }
+  .g-ask .g-err:empty { display:none; }
+  .guide:focus { outline:none; } /* focused by the script only, so keyboard users carry on from the new card */
+  .say202 { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media (max-width:400px), (max-height:720px) { /* the whole card fits on a small phone */
+    .guide.g-ask { max-width:100%; padding:11px 13px; line-height:1.4; }
+    .g-ask .g-lines { margin:4px 0; }
+    .g-ask .g-links { gap:0 14px; }
+    .g-ask .g-link { font-size:13.5px; }
+    .g-ask .g-note { font-size:13px; line-height:1.3; }
+  }
   .g-err { color:var(--warn-ink); font-size:14px; font-weight:600; margin-top:7px; min-height:16px; }
   .g-warnbox { background:var(--warn-bg); border-radius:12px; padding:13px 15px; color:var(--warn-ink); }
   .g-warnbox ul { margin:8px 0 8px 18px; }
@@ -218,7 +236,7 @@
   .outcome-btn { transition: border-color .2s ease, background .15s ease; }
   .outcome-btn:active { background: #D9E5D7; color: var(--body); }
   .modal-cancel:active { opacity: .5; }
-  .composer button:focus-visible, .g-btn:focus-visible,
+  .composer button:focus-visible, .g-btn:focus-visible, .g-link:focus-visible,
   .ab-btn:focus-visible, .outcome-btn:focus-visible, .modal-cancel:focus-visible,
   .chip:focus-visible, .composer textarea:focus-visible {
     outline: 2px solid var(--accent);
@@ -278,10 +296,12 @@
        are stripped server-side before they're stored or relayed; this tells
        both sides why, and that the only legitimate route is DVSA itself. -->
   <div class="info" style="border-left:3px solid #d9822b;">
-    🔒 <b>You're protected here.</b> Driving-test fraud is on the rise, so we've stepped up our security: this chat uses <b>set questions only</b>, so nobody can share phone numbers or links, ask you to pay, or pressure you. The swap itself is done by phoning <b>DVSA on 0300 200 1122</b> — never through another person, and it never costs money. If anything feels wrong, tap <b>⚠️ Report</b> or <b>Not interested</b>.
+    🔒 <b>You're protected here.</b> Driving-test fraud is on the rise, so we've stepped up our security: this chat uses <b>set questions only</b>, so nobody can share phone numbers or links, ask you to pay, or pressure you. The swap itself is done by phoning <b>DVSA on 0300 200 1122</b> — never through another person, and it never costs money. If anything feels wrong, tap <b>⚠️ Report</b> or <b>Not interested</b>.<span id="chipsNote202" hidden> Report is the first button at the bottom of the page. Not interested is at the end of the row of buttons.</span>
     <br><br>🔗 <b>This link is personal to you.</b> Please don't share it or post it in group chats. We also ask for your booking reference in the chat, which locks the chat to you — and links stop working 48 hours after a chat closes.
   </div>
 </div>
+
+<div class="say202" id="say202" role="status"></div>
 
 <div class="actionbar" id="actionbar"><div class="inner" id="abInner"></div></div>
 
@@ -376,6 +396,12 @@
   const SIG_SLOT = "📅 TEST_SLOT:";
   const SIG_DONE = "✅ READY_TO_CALL";
   const SIG_CALLING = "📞 CALLING_NOW";
+  // v203: the yes / no card and "I don't have it with me". These MUST stay byte-identical to the backend
+  // (CHAT_ANSWERS202_ and CHAT_ALLOWED_TEXT101_) or the server refuses them.
+  const ANS_YES = "Yes, this swap works for me 👍";
+  const ANS_NO = "Sorry, this test doesn't suit me.";
+  const ANS_CHECK = "I need to check first. I'll reply here.";
+  const REF_LATER = "I need to find my booking reference. I'll add it here later.";
   const ONLINE_WINDOW = 75000; // v172: must be longer than the 30 s idle ping (PING_SLOW) plus latency, or the other learner looks offline most of the time
   const PING_EVERY = 8000;
 
@@ -450,6 +476,18 @@
   let centresData = [], centresLoaded = false, movesMap = {};
   let prepShown = false, callStepsShown = false, swapIntoShown = false;
   let motivatorShown = false, endShown = false, aCallCardShown = false, bCallCardShown = false;
+  // v203. Each of these comes from the chatSession reply; when it is missing the page works as it did before.
+  let CARD202 = null;          // both tests, for the yes / no card
+  let CONTEXT202 = '';         // the centre pair, shown when the tests are not known
+  let CLEAN202 = false, REF_LATER_ON202 = false, NO_RELEASE202 = false;
+  let myAns202 = '', otherAns202 = '';  // latest answer of each side: 'yes', 'no', 'check' or ''
+  let otherWrote202 = false, wrong202 = false, sending202 = false;
+  let sentNow202 = false;      // an answer or the test details went out on this visit
+  // While hold202 is set the guided questions wait, and holdCard202 (the last card on the page) says why:
+  // 'ask' the question itself, 'no' I said no, 'otherno' they said no, 'check' I am checking, 'ref' no reference to hand.
+  let hold202 = '', holdCard202 = null, stepWaiting202 = false;
+  let barLineOn202 = false;    // the bottom bar is showing its one-line version
+  let sentCard202 = null;      // my own answer, when the poll brings it back, is drawn above this card
 
   function showInvalidLink() {
     metaText.textContent = 'Invalid chat link.';
@@ -511,6 +549,12 @@
         // this just removes the invitation to try.
         if (YOU_ARE !== 'MOD') composer.style.display = 'none';
         HANDLE_A_ = d.handleA || ''; HANDLE_B_ = d.handleB || '';
+        if (YOU_ARE !== 'MOD') { // v203
+          CARD202 = (d.card202 && d.card202.mine && d.card202.theirs) ? d.card202 : null;
+          CONTEXT202 = String(d.context || '').slice(0, 120);
+          CLEAN202 = d.cleanStart202 === true; REF_LATER_ON202 = d.refLater202 === true; NO_RELEASE202 = d.noRelease202 === true;
+          const note202 = document.getElementById('chipsNote202'); if (note202) note202.hidden = !CLEAN202;
+        }
         SESSION_STATUS = d.status; HAS_EMAIL = (d.hasEmail === false) ? false : true;
         // v78 PATCH (Feature 3): moderator view — badge, no guided-flow
         // progress panel (it tracks a single "you vs other" pair, which
@@ -675,7 +719,7 @@
           otherOnline = !!(seen && d.now && (d.now - seen < ONLINE_WINDOW));
           // v157: say so while the other person has never opened the chat
           if (YOU_ARE !== 'MOD' && SESSION_STATUS === 'open') {
-            metaText.textContent = 'You are ' + (YOUR_HANDLE || (YOU_ARE === 'A' ? 'Learner A' : 'Learner B')) + ' · ' + OTHER_HANDLE + (seen ? '' : ' · waiting for them to open the chat. We have told them. If they join after you leave this page, we email you. If they do not join, we close this chat within two or three days and your test can be matched again.'); // v190: true of the backend (v157 join email; v175 close at 24h if they never tap the link, v190 close at 48h if they tap but never get past the door; daytime runs only, so at most about 62h)
+            metaText.textContent = 'You are ' + (YOUR_HANDLE || (YOU_ARE === 'A' ? 'Learner A' : 'Learner B')) + ' · ' + OTHER_HANDLE + (seen ? '' : CLEAN202 ? (otherWrote202 ? '' : ' has not opened the chat yet') : ' · waiting for them to open the chat. We have told them. If they join after you leave this page, we email you. If they do not join, we close this chat within two or three days and your test can be matched again.'); // v190: true of the backend (v157 join email; v175 close at 24h if they never tap the link, v190 close at 48h if they tap but never get past the door; daytime runs only, so at most about 62h)
           }
           otherDot.className = 'dot' + (otherOnline ? ' on' : '');
           renderActionBar();
@@ -723,6 +767,7 @@
     // signal parsing further down (progress dots, swap-into cards, cheer/
     // motivator cards) is a learner-only side effect and stays off for MOD.
     if (YOU_ARE === 'MOD') { renderMessage(m); return; }
+    noteAnswer202(m.sender, t); // v203
 
     if (t.indexOf(SIG_REF) === 0) {
       const ref = t.slice(SIG_REF.length).trim();
@@ -747,7 +792,7 @@
     }
     if (t.indexOf(SIG_DONE) === 0) {
       if (mine) { myDone = true; doneSent = true; }
-      else { otherDone = true; if (!myDone && !motivatorShown) { motivatorShown = true; gcard('<div class="g-text">🎉 <b>' + escapeHtml(OTHER_HANDLE) + ' has finished their checks and is ready to call!</b> You\'re almost there — finish your few steps and you can swap together. 💪</div>', false, 'cheer'); } }
+      else { otherDone = true; if (!myDone && !motivatorShown && !(CARD202 && myAns202 === 'no')) { motivatorShown = true; gcard('<div class="g-text">🎉 <b>' + escapeHtml(OTHER_HANDLE) + ' has finished their checks and is ready to call!</b> You\'re almost there — finish your few steps and you can swap together. 💪</div>', false, 'cheer'); } }
       renderProgress(); maybeEndState(); renderActionBar(); return;
     }
     // v80 PATCH (Feature 1): "The other learner" -> OTHER_HANDLE, matching
@@ -775,7 +820,9 @@
     else if (YOU_ARE === 'MOD' && (m.sender === 'A' || m.sender === 'B')) { div.className = 'msg them'; div.innerHTML = '<div class="who">' + escapeHtml((m.sender === 'A' ? HANDLE_A_ : HANDLE_B_) || (m.sender === 'A' ? 'Learner A' : 'Learner B')) + '</div>' + escapeHtml(humanizeSignalForMod(m.text)) + '<div class="when">' + ts + '</div>'; }
     else if (m.sender === YOU_ARE) { div.className = 'msg me'; div.innerHTML = escapeHtml(m.text) + '<div class="when">' + ts + '</div>'; }
     else { div.className = 'msg them'; div.innerHTML = '<div class="who">' + escapeHtml(OTHER_HANDLE) + '</div>' + escapeHtml(m.text) + '<div class="when">' + ts + '</div>'; }
-    stream.appendChild(div); scrollDown();
+    // v203: the yes / no card (or its result) stays last, and my own answer sits above the card that followed it
+    const mineAns202 = m.sender === YOU_ARE && answerKind202(m.text) && answerKind202(m.text) !== 'go';
+    stream.insertBefore(div, holdCard202 || (mineAns202 ? sentCard202 : null)); scrollDown();
   }
   function scrollDown() { stream.scrollTop = stream.scrollHeight; }
 
@@ -788,7 +835,7 @@
       const c = document.createElement('div');
       c.className = 'swapinto';
       c.innerHTML = '↔ <b>The slot you\'d swap into:</b><br>' + escapeHtml(prettySlot(otherSlot));
-      stream.appendChild(c); scrollDown();
+      stream.insertBefore(c, holdCard202); scrollDown(); // v203: a waiting card stays last
     }
   }
 
@@ -828,14 +875,14 @@
       if (!ok) { input.value = text; showLocalError('⚠ That message didn\'t send — please try again.'); }
     }).finally(() => { sendBtn.disabled = false; input.focus(); });
   }
-  function postRaw(text) {
+  function postRaw(text, quiet) { // v203: quiet = no "already sent" line
     return tfetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'chatSend', sid: SID, tk: TK, g: GATE, text: text, cid: CID, ua: String(navigator.userAgent || '').slice(0, 80) }) })
       .then(r => r.json()).then(j => {
         if (doorRequired189_(j)) return false; // v189: reference no longer set, the door card is showing again
         // Sending means the conversation is active — drop any idle backoff so
         // the other learner's reply still lands within the fast interval.
         if (j.result === 'success') wakePolling();
-        if (j.result === 'success' && j.dup) showLocalError('✓ You already sent that, so no need to repeat it. They will see it, and we email them a reminder.');
+        if (j.result === 'success' && j.dup && !quiet) showLocalError(CLEAN202 ? 'You already sent that, so no need to repeat it.' : '✓ You already sent that, so no need to repeat it. They will see it, and we email them a reminder.');
         // v95: backend v101 refuses anything that isn't a button phrase or a
         // guided-flow signal — say so plainly instead of a generic "didn't send".
         if (j.result === 'error' && j.message === 'free_text_disabled') showLocalError('🔒 ' + (j.hint || 'Typing is switched off in this chat — use the buttons.'));
@@ -865,23 +912,196 @@
   }
 
   // ================= GUIDED FLOW =================
-  function gcard(html, ok, extra) { const c = document.createElement('div'); c.className = 'guide' + (ok ? ' ok' : '') + (extra ? ' ' + extra : ''); c.innerHTML = html; stream.appendChild(c); scrollDown(); return c; }
+  function gcard(html, ok, extra) { const c = document.createElement('div'); c.className = 'guide' + (ok ? ' ok' : '') + (extra ? ' ' + extra : ''); c.innerHTML = html; stream.insertBefore(c, holdCard202); scrollDown(); return c; }
 
   function flowKickoff() {
     if (SESSION_STATUS !== 'open') return;
     if (YOU_ARE === 'MOD') return; // v78 PATCH (Feature 3): no guided flow / email prompt for a moderator viewer
-    if (myDone) { finishSetup(); return; }
+    if (myDone && !(CARD202 && otherAns202 === 'no')) { finishSetup(); return; }
     // Only learners with no email on file get asked — mainly the
     // WhatsApp-group imports, which never collect one (unlike the listing
     // form, where it's required). Optional and skippable either way.
-    if (!HAS_EMAIL && !emailPromptShown) { emailPromptShown = true; stepEmail(); return; }
+    // v203: with the clean start it is asked after the first answer instead (emailDue202 in nextStep).
+    if (!CLEAN202 && !HAS_EMAIL && !emailPromptShown) { emailPromptShown = true; stepEmail(); return; }
     startGuidedFlow();
   }
 
   function startGuidedFlow() {
+    if (cardFlow202()) return; // v203: the yes / no question comes first
     // v80 PATCH (Feature 1): "the other learner" -> OTHER_HANDLE.
     if (!myRef && !myDate) gcard('<div class="g-text">👋 Let\'s set up your swap — it only takes a minute. I\'ll ask a few quick questions; ' + escapeHtml(OTHER_HANDLE) + ' answers the same. First one\'s below.</div>', true);
     nextStep();
+  }
+
+  // ---------- v203: the yes / no card ----------
+  // The latest answer counts. A step of the guided flow ("go") cancels an earlier No. Same rule as the backend.
+  function answerKind202(t) {
+    t = String(t || '');
+    if (t === ANS_YES) return 'yes';
+    if (t === ANS_NO) return 'no';
+    if (t === ANS_CHECK) return 'check';
+    return [SIG_REF, SIG_SLOT, SIG_DONE, SIG_CALLING].some(s => t.indexOf(s) === 0) ? 'go' : '';
+  }
+  function noteAnswer202(sender, t) {
+    if (sender !== 'A' && sender !== 'B') return;
+    const k = answerKind202(t);
+    if (sender === YOU_ARE) { if (k === 'go') { if (myAns202 === 'no') myAns202 = ''; } else if (k) myAns202 = k; return; }
+    const was = otherAns202;
+    if (k === 'go') { if (was === 'no') otherAns202 = ''; } else if (k) otherAns202 = k;
+    if (!otherWrote202) { otherWrote202 = true; const h = document.getElementById('askTitle202'); if (h) h.textContent = askTitle202(); }
+    // changes while the page is open; before that flowKickoff looks at the latest answers itself
+    if (!CARD202 || !flowStarted || SESSION_STATUS !== 'open' || was === otherAns202) return;
+    // after their message is drawn, and only if a later message in the same poll has not changed it
+    if (otherAns202 === 'no' && hold202 !== 'no') setTimeout(function () { if (otherAns202 === 'no') showOtherNo202(); }, 0);
+    else if (was === 'no' && hold202 === 'otherno') setTimeout(function () { if (hold202 !== 'otherno') return; dropHold202(); awaiting = stepWaiting202; if (!awaiting) flowKickoff(); renderActionBar(); }, 0);
+  }
+  function other202() { return escapeHtml(OTHER_HANDLE || 'the other learner'); }
+  function askTitle202() { return otherWrote202 ? (OTHER_HANDLE || 'The other learner') + ' is waiting for your answer' : 'You have a possible swap'; }
+  function dropHold202() { if (holdCard202) holdCard202.remove(); holdCard202 = null; hold202 = ''; }
+  // Shows one card and keeps it last on the page. buttons = [label, class, action], ...
+  function hold202Card(kind, html, buttons) {
+    dropHold202(); hold202 = kind; awaiting = true;
+    const c = gcard(html, kind !== 'ask');
+    const wrap = document.createElement('div'); wrap.className = 'g-controls';
+    (buttons || []).forEach(function (b) { const x = document.createElement('button'); x.className = 'g-btn' + b[1]; x.textContent = b[0]; x.onclick = b[2]; wrap.appendChild(x); });
+    if (wrap.children.length) c.appendChild(wrap);
+    holdCard202 = c; renderActionBar(); scrollDown();
+    return c;
+  }
+
+  // Reads a new card out to a screen reader. mine = it follows the learner's own tap: the button they used is gone, so
+  // keyboard focus moves to the card (unless a box on it already has it).
+  function tell202(card, mine) {
+    if (!card) return;
+    const box = document.getElementById('say202'), text = (card.querySelector('.g-text') || card).innerText;
+    box.textContent = ''; setTimeout(function () { box.textContent = text; }, 60);
+    if (mine && (!document.activeElement || document.activeElement === document.body)) { card.tabIndex = -1; card.focus({ preventScroll: true }); }
+  }
+  // "Change my answer" / "Carry on now": the question again, unless the other learner has said no by now.
+  function reAsk202() { if (otherAns202 === 'no') showOtherNo202(); else showAsk202(); tell202(holdCard202, true); }
+
+  // Decides what a learner sees first. false = carry on with the guided questions.
+  function cardFlow202() {
+    if (!CARD202 || SESSION_STATUS !== 'open') return false;
+    if (otherAns202 === 'no') {
+      if (hold202 === 'otherno') stepWaiting202 = false; // the old email question was open behind this card and is done now
+      if (myAns202 === 'no') showMyNo202(false); else showOtherNo202();
+      return true;
+    }
+    if (myAns202 === 'no' && !wrong202) { showMyNo202(false); return true; } // wrong202: the corrected details will cancel the No
+    if (slotSent || wrong202) return false;
+    if (myAns202 === 'yes') { prefill202(); return false; } // said yes earlier, the test details never went
+    showAsk202(); return true;
+  }
+
+  function testLine202(t) {
+    // the emails say "Tue 12 Jan 2027", so no "12th" here
+    return [t.centre, t.date ? fmtDateUK(t.date).replace(/(\d)(st|nd|rd|th)\b/, '$1') : '', t.time].filter(Boolean).join(', ');
+  }
+  function showAsk202() {
+    const theirs = testLine202(CARD202.theirs), mine = testLine202(CARD202.mine);
+    const lines = [];
+    if (theirs) lines.push('Their test: <b>' + escapeHtml(theirs) + '</b>');
+    else if (CONTEXT202) lines.push('Your match: <b>' + escapeHtml(CONTEXT202) + '</b>');
+    if (mine) lines.push((/^instructor/i.test(YOUR_HANDLE) ? 'Your pupil\'s test: <b>' : 'Your test: <b>') + escapeHtml(mine) + '</b>');
+    const c = hold202Card('ask', '<div class="g-text"><b id="askTitle202">' + escapeHtml(askTitle202()) + '</b>'
+      + (lines.length ? '<div class="g-lines">' + lines.join('<br>') + '</div>' : '<br>')
+      + '<b>Would this swap work for you?</b></div>', [
+      ['Yes, this works for me', '', function () { answer202(ANS_YES, afterYes202); }],
+      ['No, it doesn\'t suit me', ' alt', function () { answer202(ANS_NO, function () { showMyNo202(true); }); }]
+    ]);
+    c.classList.add('g-ask');
+    const err = document.createElement('div'); err.className = 'g-err'; err.id = 'askErr202'; err.setAttribute('role', 'alert'); c.appendChild(err);
+    const links = document.createElement('div'); links.className = 'g-links';
+    [['I need to check first', function () { answer202(ANS_CHECK, afterCheck202); }],
+     ['My test details are wrong', function () { if (sending202) return; wrong202 = true; dropHold202(); awaiting = false; startGuidedFlow(); renderActionBar(); const g = stream.querySelectorAll('.guide'); tell202(g[g.length - 1], true); }]
+    ].forEach(function (l) { const b = document.createElement('button'); b.className = 'g-link'; b.textContent = l[0]; b.onclick = l[1]; links.appendChild(b); });
+    c.appendChild(links);
+    const note = document.createElement('div'); note.className = 'g-note'; note.textContent = 'Saying yes does not change your booking. Nothing moves until you both phone DVSA.'; c.appendChild(note);
+    scrollDown();
+  }
+  // One tap, one send: every button on the card is off until the reply is in.
+  function answer202(text, done) {
+    if (sending202 || hold202 !== 'ask' || SESSION_STATUS !== 'open') return;
+    const c = holdCard202, btns = c.querySelectorAll('button'), err = document.getElementById('askErr202'), had = document.activeElement;
+    sending202 = true; err.textContent = ''; btns.forEach(b => { b.disabled = true; });
+    postRaw(text, true).then(ok => {
+      sending202 = false;
+      if (ok) { myAns202 = answerKind202(text); sentNow202 = true; }
+      if (SESSION_STATUS !== 'open' || !DOOR_PASSED || holdCard202 !== c) return; // closed, or they said no meanwhile
+      if (!ok) { btns.forEach(b => { b.disabled = false; }); err.textContent = 'That didn\'t send. Please tap again.'; if (c.contains(had)) had.focus({ preventScroll: true }); scrollDown(); return; }
+      done();
+    });
+  }
+  // The test on file becomes the learner's test details. Anything missing, or a date already gone, is asked for as before.
+  function prefill202() {
+    const m = CARD202.mine;
+    if (!myDate && m.date && m.date >= (ukDayKey() || '')) myDate = m.date;
+    if (!myTime && m.time) myTime = m.time;
+    if (!myCentre && m.centre) myCentre = m.centre;
+    if (!myType && (m.type === 'weekday' || m.type === 'weekend')) myType = m.type;
+  }
+  function afterYes202() {
+    dropHold202(); awaiting = false;
+    if (!slotSent) prefill202();
+    const full = slotSent || (myDate && myTime && myCentre && myType);
+    // with an email question next, that card says "Sent." itself
+    sentCard202 = (full && (myRef || REF_LAST) && emailDue202()) ? null
+      : gcard('<div class="g-text">Sent. Next, ' + (!myRef && (full || !REF_LAST) ? 'your booking reference.' : !full ? 'your test details.' : 'a few quick questions.') + '</div>', true);
+    nextStep(); renderActionBar();
+    if (!sentCard202) sentCard202 = document.getElementById('emailCard202');
+    tell202(sentCard202, true);
+  }
+  function showMyNo202(now) {
+    const c = hold202Card('no', '<div class="g-text">' + (now ? 'Sent. We have told ' + other202() + '. You do not need to do anything else.'
+      : 'You said this swap doesn\'t suit you. You do not need to do anything else.') + '</div>', [['Change my answer', ' alt', reAsk202]]);
+    if (now) tell202(c, true);
+  }
+  function afterCheck202() {
+    const c = hold202Card('check', '<div class="g-text">Sent. Come back to this same link when you know.</div>', [['Carry on now', ' alt', reAsk202]]);
+    if (emailDue202()) stream.appendChild(emailCard202(null));
+    tell202(c, true); scrollDown();
+  }
+  function showOtherNo202() {
+    if (hold202 === 'otherno' || SESSION_STATUS !== 'open') return;
+    stepWaiting202 = awaiting && !hold202; // an ordinary question was open: it is still there if they change their mind
+    tell202(hold202Card('otherno', '<div class="g-text">' + other202().replace(/^./, x => x.toUpperCase()) + ' has said this swap doesn\'t suit them. You did nothing wrong. You do not need to do anything.' + (NO_RELEASE202 ? ' We will close this chat for you.' : '') + '</div>'));
+  }
+  // One line in the bottom bar while a card above is waiting. '' = the usual bar.
+  function barLine202() {
+    if (hold202 === 'no') return 'You said this swap doesn\'t suit you';
+    if (hold202 === 'otherno') return other202() + ' said this swap doesn\'t suit them';
+    if (!CLEAN202) return '';
+    return hold202 === 'ask' ? 'Answer the question above' : hold202 === 'check' ? 'Tap Carry on now when you are ready to answer' : '';
+  }
+
+  // v203: the email question, once, after the first answer. "No thanks" is remembered on this phone for this chat.
+  function emailDue202() {
+    if (!CLEAN202 || HAS_EMAIL || emailPromptShown) return false;
+    try { return localStorage.getItem('tn_noemail_' + SID) !== '1'; } catch (e) { return true; }
+  }
+  function emailCard202(next) {
+    emailPromptShown = true;
+    const c = gcard('<div class="g-text">' + (sentNow202 ? 'Sent. ' : '') + 'Want an email when ' + other202() + ' replies?</div>'); c.id = 'emailCard202'; // on a later visit nothing was just sent
+    const wrap = document.createElement('div'); wrap.className = 'g-controls';
+    const inp = document.createElement('input'); inp.type = 'email'; inp.placeholder = 'you@example.com'; inp.setAttribute('aria-label', 'Your email address'); inp.setAttribute('autocomplete', 'email');
+    const btn = document.createElement('button'); btn.className = 'g-btn'; btn.textContent = 'Save';
+    const skip = document.createElement('button'); skip.className = 'g-btn alt'; skip.textContent = 'No thanks';
+    const err = document.createElement('div'); err.className = 'g-err';
+    const lock = function (v) { inp.disabled = v; btn.disabled = v; skip.disabled = v; };
+    const proceed = function () { lock(true); if (next) { awaiting = false; next(); } };
+    btn.onclick = function () {
+      err.textContent = '';
+      const v = (inp.value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = 'That doesn\'t look like a valid email.'; return; }
+      lock(true);
+      const failed = function () { lock(false); err.textContent = 'Could not save. Please try again, or tap No thanks.'; };
+      tfetch(SHEET_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'chatSetEmail', sid: SID, tk: TK, g: GATE, email: v }) })
+        .then(r => r.json()).then(function (j) { if (j.result !== 'success') { failed(); return; } HAS_EMAIL = true; btn.textContent = 'Saved'; proceed(); }).catch(failed);
+    };
+    skip.onclick = function () { try { localStorage.setItem('tn_noemail_' + SID, '1'); } catch (e) {} err.textContent = ''; proceed(); };
+    wrap.appendChild(inp); wrap.appendChild(btn); wrap.appendChild(skip); c.appendChild(wrap); c.appendChild(err); scrollDown();
+    return c;
   }
 
   function stepEmail() {
@@ -911,6 +1131,7 @@
   }
 
   function nextStep() {
+    if (hold202 === 'otherno') { stepWaiting202 = false; return; } // v203: they said no; carries on if they change their mind
     if (awaiting || SESSION_STATUS !== 'open') return;
     if (!REF_LAST && !myRef) return stepRef(); // v191: with the open door the reference comes after the test details (below)
     if (!myDate) return stepDate();
@@ -918,7 +1139,7 @@
     if (!myCentre) return stepCentre();
     if (!myType) return stepType();
     if (!slotSent) {
-      slotSent = true;
+      slotSent = true; sentNow202 = true;
       // slotSent/myRef/myDone are rebuilt from real server messages on
       // every poll (see handleIncoming above), so a failed send here
       // self-heals on refresh — this just makes a silent desync visible
@@ -926,6 +1147,7 @@
       slotSendP191 = postRaw(SIG_SLOT + [myDate, myTime, myCentre, myType].join('|')); slotSendP191.then(ok => { if (!ok) showLocalError('⚠ That didn\'t send — refresh the page and try that step again.'); });
       renderProgress();
     }
+    if (emailDue202()) { awaiting = true; emailCard202(nextStep); return; } // v203
     if (!myRef) return stepRef(); // v191: open door, asked here once the learner has seen the match and given the test details
     if (myChangesLeft === null) return stepChanges();
     if (myInstructorOk === null) return stepInstructor();
@@ -952,7 +1174,7 @@
       const v = cleanRef191(inp.value);
       if (/[a-zA-Z]/.test(v) || v.length === 16) { err.textContent = 'That looks like a driving licence number. Enter your 8-digit booking reference instead.'; return; }
       if (!/^[0-9]{8}$/.test(v)) { err.textContent = 'Your booking reference is 8 digits, numbers only. You typed ' + v.replace(/[^0-9]/g, '').length + ' digits. Please check it.'; return; }
-      myRef = v; awaiting = false; inp.disabled = true; btn.disabled = true;
+      myRef = v; awaiting = false; inp.disabled = true; wrap.querySelectorAll('button').forEach(b => { b.disabled = true; });
       // v191: sharing the reference binds it on the server (open door). Keep it on this phone first, so every
       // request after the bind carries it. Only when nothing is bound yet: a bound side keeps the one it has.
       const firstBind191 = !GATE_BOUND;
@@ -964,7 +1186,22 @@
       });
       renderProgress(); nextStep();
     };
-    wrap.appendChild(inp); wrap.appendChild(btn); c.appendChild(wrap); c.appendChild(err); scrollDown(); inp.focus();
+    wrap.appendChild(inp); wrap.appendChild(btn);
+    if (REF_LATER_ON202) { // v203: a way to say so, instead of leaving the other learner guessing
+      const later = document.createElement('button'); later.className = 'g-btn alt'; later.textContent = 'I don\'t have it with me';
+      later.onclick = function () {
+        err.textContent = ''; inp.disabled = true; btn.disabled = true; later.disabled = true;
+        (slotSendP191 || Promise.resolve()).then(() => postRaw(REF_LATER, true)).then(ok => {
+          if (SESSION_STATUS !== 'open' || !DOOR_PASSED) return;
+          if (!ok) { inp.disabled = false; btn.disabled = false; later.disabled = false; err.textContent = 'That didn\'t send. Please tap again.'; scrollDown(); return; }
+          c.remove();
+          if (hold202 === 'otherno') { stepWaiting202 = false; return; }
+          tell202(hold202Card('ref', '<div class="g-text">Thanks, we have told ' + other202() + '. Come back to this same link when you have it.</div>', [['Add my booking reference', '', function () { dropHold202(); awaiting = false; stepRef(); }]]), true);
+        });
+      };
+      wrap.appendChild(later);
+    }
+    c.appendChild(wrap); c.appendChild(err); scrollDown(); inp.focus();
   }
 
   // v191: the backend hides the other learner's reference until ours is bound. Once it is, read the chat
@@ -1182,6 +1419,12 @@
     // learner-only concept (isA branch etc.) — a moderator gets a static
     // note instead, not the A/B logic.
     if (YOU_ARE === 'MOD') { abInner.innerHTML = '<div class="ab-grey">Moderator view — read, post and close only, no swap actions here.</div>'; return; }
+    const line202 = barLine202(); // v203
+    if (line202) {
+      abInner.innerHTML = '<div class="ab-grey">' + line202 + '</div>'; barLineOn202 = true;
+      if (!abScrolled) { abScrolled = true; setTimeout(scrollDown, 0); }
+      return;
+    }
     const isA = (YOU_ARE === 'A');
     // v173: a CALLING_NOW only counts on the UK calendar day it was sent.
     if (callingAnnounced && callingDay !== ukDayKey()) { callingAnnounced = false; aCallCardShown = false; bCallCardShown = false; }
@@ -1254,6 +1497,7 @@
 
     abInner.innerHTML = html;
     if (awaiting && !abScrolled) { abScrolled = true; setTimeout(scrollDown, 0); } // v172
+    if (barLineOn202) { barLineOn202 = false; setTimeout(scrollDown, 0); } // v203: the bar has just grown, keep the open question in view
     // v80 PATCH (Feature 1): "the other learner" -> OTHER_HANDLE.
     const cb = document.getElementById('callBtn'); if (cb) cb.onclick = function () { if (!callingAnnounced) postRaw(SIG_CALLING); if (!aCallCardShown) { aCallCardShown = true; gcard('<div class="g-text">📞 <b>Calling DVSA now — keep this chat open.</b> Give them the booking reference. Once you have called, ' + escapeHtml(OTHER_HANDLE) + ' must phone DVSA themselves the same day (ideally by 4pm) to finish the swap. Stay on the line until DVSA has finished with you.</div>', false, 'cheer'); } window.location.href = 'tel:03002001122'; };
     const cbB = document.getElementById('callBtnB'); if (cbB) cbB.onclick = function () { window.location.href = 'tel:03002001122'; }; // v173
@@ -1427,6 +1671,7 @@
       b.onclick = function () { if (SESSION_STATUS === 'open') sendQuick(pair[1], b); };
       chips.appendChild(b);
     });
+    if (CLEAN202) { chips.appendChild(declineBtn); } // v203: Report stays first (safety control, always in view); Not interested goes last
     chips.style.display = 'flex';
   }
 
@@ -1530,6 +1775,8 @@
     const banner = document.createElement('div'); banner.className = 'closed-banner'; banner.textContent = 'This chat has been closed.';
     composer.parentNode.replaceChild(banner, composer);
     POLLING = false; clearTimeout(pollTimer); clearTimeout(pingTimer);
+    dropHold202(); // v203: nothing left to answer
+    const note202 = document.getElementById('chipsNote202'); if (note202) note202.hidden = true;
   }
 
   setInterval(() => { if (SESSION_STATUS === 'open' && DOOR_PASSED) renderActionBar(); }, 5000); // v189: not while the door card is showing
