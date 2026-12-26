@@ -491,6 +491,7 @@
   let hold202 = '', holdCard202 = null, stepWaiting202 = false;
   let barLineOn202 = false;    // the bottom bar is showing its one-line version
   let sentCard202 = null;      // my own answer, when the poll brings it back, is drawn above this card
+  let topCard205 = null;       // v205 refTop205: a tall question card keeps its first line in view on a small phone (declared here: scrollDown runs during start-up on the invalid-link path)
 
   function showInvalidLink() {
     metaText.textContent = 'Invalid chat link.';
@@ -828,7 +829,6 @@
     const mineAns202 = m.sender === YOU_ARE && answerKind202(m.text) && answerKind202(m.text) !== 'go';
     stream.insertBefore(div, holdCard202 || (mineAns202 ? sentCard202 : null)); scrollDown();
   }
-  let topCard205 = null; // v205 refTop205: a tall question card keeps its first line in view on a small phone
   function scrollDown() {
     stream.scrollTop = stream.scrollHeight;
     const c = topCard205; if (!c) return;
