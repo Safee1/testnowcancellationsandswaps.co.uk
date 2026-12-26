@@ -44,8 +44,15 @@
 
     var paidMedium = ['cpc', 'ppc', 'paid', 'paidsocial'].indexOf(utmMedium) !== -1;
 
+    // 26 Dec 2026: our own unpaid social links (utm_medium=social or organic)
+    // win over the click tags Facebook/Instagram/TikTok add to every link, so
+    // free social sign-ups are not counted as paid ads.
+    var freeSocial = !!utmSource && ['social', 'organic'].indexOf(utmMedium) !== -1;
+
     if (gclid || (paidMedium && (!utmSource || utmSource === 'google'))) {
       computed = 'ads:' + (utmCampaign ? 'google:' + utmCampaign : 'google');
+    } else if (freeSocial) {
+      computed = 'utm:' + utmSource;
     } else if (fbclid) {
       computed = 'ads:meta';
     } else if (ttclid) {
