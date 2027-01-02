@@ -2222,12 +2222,12 @@
           <label for="wanted-when">When you'd like instead</label>
           <select id="wanted-when" name="wanted-when" required>
             <option value="">Choose…</option>
-            <option>As soon as possible</option>
-            <option>Within 2 weeks</option>
-            <option>Within a month</option>
-            <option>A specific date</option>
-            <option>I'm flexible</option>
-            <option>Later date, I need more time</option>
+            <option value="As soon as possible">As soon as possible</option>
+            <option value="Within 2 weeks">Within 2 weeks</option>
+            <option value="Within a month">Within a month</option>
+            <option value="A specific date">A specific date</option>
+            <option value="I'm flexible">I'm flexible</option>
+            <option value="Later date, I need more time">Later date, I need more time</option>
           </select>
           <p class="field-hint" style="margin:6px 0 0;font-size:13px;color:#555;">Not ready for your test? Choose &ldquo;Later date&rdquo; and we only match you with a later test. <a href="/guides/swap-for-a-later-driving-test.html" target="_blank" rel="noopener">How it works</a></p>
         </div>
@@ -2893,7 +2893,7 @@
   function fillRegionSelect(sel, placeholder) {
     const regions = Object.keys(byRegion).sort();
     sel.innerHTML = '<option value="">' + placeholder + '</option>' +
-      regions.map(r => '<option>' + r + '</option>').join('');
+      regions.map(r => { const s = String(r).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); return '<option value="' + s + '">' + s + '</option>'; }).join('');
   }
 
   function fillCentreSelect(sel, region, placeholder, anyFirst) {
@@ -2906,7 +2906,7 @@
     // 26 Sep: preferred centre offers "Any centre in this region" first (stored
     // as "Any"; the matcher then matches on region, not one centre + 3 nearest).
     sel.innerHTML = (anyFirst ? '<option value="Any" selected>Any centre in ' + region + '</option>' : '<option value="">Choose…</option>') +
-      centres.map(c => '<option>' + c + '</option>').join('');
+      centres.map(c => { const s = String(c).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); return '<option value="' + s + '">' + s + '</option>'; }).join('');
     sel.disabled = false;
   }
 
@@ -2963,7 +2963,7 @@
         const wr = document.getElementById('wanted-region');
         const regions = Object.keys(byRegion).sort();
         wr.innerHTML = '<option value="Same" selected>Same as my region</option>' +
-          regions.map(r => '<option>' + r + '</option>').join('');
+          regions.map(r => { const s = String(r).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); return '<option value="' + s + '">' + s + '</option>'; }).join('');
       })
       .catch(() => { degradeCentreFields(); });
   }
@@ -3468,7 +3468,7 @@
         const sel = document.getElementById('board-filter');
         const regions = [...new Set(BOARD.map(r => r.region).filter(Boolean))].sort();
         sel.innerHTML = '<option value="">All regions</option>' +
-          regions.map(r => '<option>' + r + '</option>').join('');
+          regions.map(r => { const s = String(r).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); return '<option value="' + s + '">' + s + '</option>'; }).join('');
         if (!boardWired) {
           sel.addEventListener('change', () => { boardShown = BOARD_PAGE; renderBoard(sel.value); renderBoardAlert(sel.value); });
           const soonSort = document.getElementById('board-sort-soon');
